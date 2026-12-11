@@ -124,17 +124,25 @@ function setupSearch() {
       if (b && !e.target.closest(".search-wrap")) b.hidden = true;
     });
   }
+  // Va au profil, même si c'est déjà la page ouverte (sinon rien ne bougeait)
+  const go = (tag) => {
+    const h = `#/profil/${cleanTag(tag)}`;
+    if (location.hash === h) route(); else location.hash = h;
+  };
   document.getElementById("search").onsubmit = async (e) => {
     e.preventDefault();
     const q = input.value.trim();
-    if (!q) return;
-    if (looksLikeTag(q)) { location.hash = `#/profil/${cleanTag(q)}`; return; }
+    const btn = e.target.querySelector("button");
+    if (!q) { input.focus(); show(`<div class="sug-empty">Tape un <strong>#tag</strong> (par exemple #2Y2L0UC0LL) ou un pseudo.</div>`); return; }
+    if (looksLikeTag(q)) { go(q); return; }
+    btn.disabled = true; btn.textContent = "Recherche…";
     try {
       const r = await results(q);
       const exact = r.items.filter((p) => p.name.toLowerCase() === q.toLowerCase());
-      if (exact.length === 1) location.hash = `#/profil/${cleanTag(exact[0].tag)}`;
+      if (exact.length === 1) go(exact[0].tag);
       else show(renderList(r, q));
     } catch (err) { show(`<div class="sug-empty">${esc(err.message)}</div>`); }
+    finally { btn.disabled = false; btn.textContent = "Rechercher"; }
   };
 }
 
