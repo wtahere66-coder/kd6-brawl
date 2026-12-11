@@ -14,7 +14,8 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.BRAWL_API_KEY || "";
+// Nettoie la clé : espaces, retours à la ligne ou guillemets collés par erreur
+const API_KEY = (process.env.BRAWL_API_KEY || "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
 // En ligne (Render…), l'adresse IP change : on passe alors par le proxy RoyaleAPI
 // en mettant BRAWL_API_BASE=https://bsproxy.royaleapi.dev/v1 (clé API créée avec l'IP du proxy).
 const API_BASE = (process.env.BRAWL_API_BASE || "https://api.brawlstars.com/v1").replace(/\/$/, "");
