@@ -1,0 +1,11 @@
+{
+  "name": "kd6-brawl",
+  "version": "1.0.0",
+  "description": "Site de stats Brawl Stars : profils, classements et méta",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

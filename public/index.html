@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KD6-Brawl — Stats Brawl Stars</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-badge.svg?v=1" />
+  <meta name="description" content="Profils de joueurs, classements et méta de Brawl Stars." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true"><span></span><span></span><span></span></div>
+  <header class="topbar">
+    <a href="#/" class="logo"><span class="logo-badge">KD6</span><span class="logo-text">-Brawl</span></a>
+    <nav class="nav">
+      <a href="#/" data-route="accueil">Accueil</a>
+      <a href="#/profil/2Y2L0UC0LL" data-route="moi"><img class="nav-ic" src="img/bookmark.png" alt="">Mon profil</a>
+      <a href="#/classements" data-route="classements">Classements</a>
+      <a href="#/meta" data-route="meta">Méta</a>
+      <a href="#/brawlers" data-route="brawlers">Brawlers</a>
+      <a href="#/evenements" data-route="evenements">Événements</a>
+    </nav>
+  </header>
+
+  <div id="demo-banner" class="banner" hidden>
+    Mode démo — les données affichées sont fictives. Ajoute ta clé API dans <code>.env</code> pour les vraies stats.
+  </div>
+
+  <main id="app" class="container"></main>
+
+  <footer class="footer">
+    <strong>KD6-Brawl</strong> · Site de fan non officiel. Ce contenu n'est ni affilié, ni approuvé, ni sponsorisé par Supercell.
+    Images : Brawlify CDN.
+  </footer>
+
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+  <script src="profile.js"></script>
+  <script src="tabs.js"></script>
+  <script src="extras.js"></script>
+  <script src="rarity.js"></script>
+  <script>start();</script>
+</body>
+</html>

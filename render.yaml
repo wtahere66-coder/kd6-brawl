@@ -1,0 +1,16 @@
+# Configuration Render (hébergement gratuit) pour KD6-Brawl
+# La clé API (BRAWL_API_KEY) se met à la main dans le tableau de bord Render, jamais ici.
+services:
+  - type: web
+    name: kd6-brawl
+    runtime: node
+    plan: free
+    buildCommand: "echo pas de dependances"
+    startCommand: node server.js
+    envVars:
+      - key: BRAWL_API_BASE
+        value: https://bsproxy.royaleapi.dev/v1
+      - key: CRAWL
+        value: "off"
+      - key: BRAWL_API_KEY
+        sync: false
