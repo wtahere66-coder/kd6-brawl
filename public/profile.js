@@ -229,7 +229,7 @@ async function pageProfile(tag, tab) {
     return;
   }
   addRecent(p);
-  const isMe = cleanTag(p.tag) === MY_TAG;
+  const isMe = cleanTag(p.tag) === getMyTag();
   const base = `#/profil/${cleanTag(p.tag)}`;
   app.innerHTML = `
     <div class="card profile-card">
@@ -249,6 +249,8 @@ async function pageProfile(tag, tab) {
         <div class="head-side">
           <div class="big-num trophy" style="color:var(--accent);font-size:2rem">${fmt(p.trophies)}</div>
           <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-ghost mine-btn ${isMe ? "on" : ""}" id="minebtn" title="${isMe ? "Ce compte est enregistré comme le tien" : "Enregistrer ce compte comme le tien : il s'ouvrira avec Mon profil"}">
+              <img src="img/bookmark.png" alt="">${isMe ? "Mon compte ✓" : "C'est mon compte"}</button>
             <button class="btn btn-violet" id="mkcard">📸 Créer une image</button>
           </div>
         </div>
@@ -261,6 +263,11 @@ async function pageProfile(tag, tab) {
     </div>
     <div id="tab-body"></div>`;
   document.getElementById("mkcard").onclick = () => makeCard(p);
+  // Marque-page : enregistre (ou retire) ce compte comme « mon compte » pour ce visiteur
+  document.getElementById("minebtn").onclick = () => {
+    setMyTag(isMe ? "" : cleanTag(p.tag));
+    pageProfile(cleanTag(p.tag), tab);
+  };
   const body = document.getElementById("tab-body");
   if (tab === "parties") return tabBattles(p, body);
   if (tab === "tendances") return tabTrends(p, body);

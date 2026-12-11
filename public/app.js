@@ -1,6 +1,20 @@
 // KD6-Brawl — interface
 const app = document.getElementById("app");
-const MY_TAG = "2Y2L0UC0LL"; // mon compte
+// « Mon compte » : chaque visiteur choisit SON compte avec le marque-page (gardé dans son navigateur)
+const MY_TAG_KEY = "kd6-mon-compte";
+const getMyTag = () => { try { return localStorage.getItem(MY_TAG_KEY) || ""; } catch { return ""; } };
+function setMyTag(tag) {
+  try { tag ? localStorage.setItem(MY_TAG_KEY, tag) : localStorage.removeItem(MY_TAG_KEY); } catch {}
+  updateMyLink();
+}
+// Le lien « Mon profil » du menu ouvre le compte choisi, sinon l'accueil pour le chercher
+function updateMyLink() {
+  const a = document.querySelector('a[data-route="moi"]');
+  if (!a) return;
+  const t = getMyTag();
+  a.href = t ? `#/profil/${t}` : "#/";
+  a.title = t ? "Ton compte" : "Cherche ton compte, puis appuie sur le marque-page sur ton profil";
+}
 const CDN = "https://cdn.brawlify.com";
 let DEMO_MODE = false;
 let READ_ONLY = false; // visiteur via le lien partagé : rien n'est modifiable
@@ -155,6 +169,13 @@ function pageHome() {
       (c.running ? `<span class="wr-good">exploration en cours : pays ${c.country + 1}/${c.countries}</span>`
         : c.lastFinished ? `dernière exploration complète ${ago(new Date(c.lastFinished))}` : `exploration bientôt lancée`);
   }).catch(() => {});
+  const MY_TAG = getMyTag();
+  if (!MY_TAG) {
+    document.getElementById("my-card").innerHTML = `<div class="card mine-hint"><img src="img/bookmark.png" alt="">
+      <span>Cherche ton compte avec ton <strong>tag</strong> ou ton <strong>pseudo</strong>, puis appuie sur le marque-page
+      <strong>« C'est mon compte »</strong> sur ton profil. Il s'ouvrira ensuite directement avec <strong>Mon profil</strong>.</span></div>`;
+    return;
+  }
   api(`/api/player/${MY_TAG}`).then((p) => {
     document.getElementById("my-card").innerHTML = `
       <a class="card featured" href="#/profil/${MY_TAG}">
@@ -388,7 +409,8 @@ async function pageEvents() {
 function route() {
   const [, page, arg, sub] = location.hash.split("/");
   const active = ["classements", "meta", "evenements", "brawlers"].includes(page) ? page
-    : page === "profil" && arg && cleanTag(arg) === MY_TAG ? "moi" : "accueil";
+    : page === "profil" && arg && cleanTag(arg) === getMyTag() ? "moi" : "accueil";
+  updateMyLink();
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === active));
   window.scrollTo(0, 0);
   if (page === "profil" && arg) return pageProfile(cleanTag(arg), sub || "profil");

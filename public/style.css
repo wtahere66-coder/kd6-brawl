@@ -880,3 +880,10 @@ body.read-only .legacy-edit { display: none; }
 .ov-cols { background: rgba(0,0,0,.7); border: 1px solid var(--border); }
 .ov-title { background: linear-gradient(90deg, #b8860b, #f5d76e, #b8860b); color: #1a1200; }
 .ov-bar { background: rgba(212,175,55,.08); border: 1px solid rgba(212,175,55,.15); }
+/* Marque-page « C'est mon compte » */
+.mine-btn { display: inline-flex; align-items: center; gap: 6px; }
+.mine-btn img { width: 16px; height: 22px; object-fit: contain; filter: grayscale(1) brightness(1.4); opacity: .8; }
+.mine-btn.on { border-color: var(--border-hi); color: #f3d27a; }
+.mine-btn.on img { filter: none; opacity: 1; }
+.mine-hint { display: flex; align-items: center; gap: 14px; }
+.mine-hint img { width: 26px; height: 36px; object-fit: contain; flex: none; }

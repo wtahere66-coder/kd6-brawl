@@ -231,7 +231,7 @@ async function setupFavButton(p) {
 const alertInline = (el, msg) => { el.title = msg; el.classList.add("err"); setTimeout(() => el.classList.remove("err"), 2000); };
 
 async function favoritesHtml() {
-  const favs = (await getFavs()).filter((f) => cleanTag(f.tag) !== MY_TAG);
+  const favs = (await getFavs()).filter((f) => cleanTag(f.tag) !== getMyTag());
   if (!favs.length) return `<div class="card fav-empty"><span style="font-size:1.6rem">⭐</span><span class="muted">Aucun favori pour l'instant. Ouvre le profil d'un joueur et clique sur <strong>Favori</strong> pour l'enregistrer ici.</span></div>`;
   return `<div class="fav-grid">${favs.map((f) => `
     <div class="fav-card">
