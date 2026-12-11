@@ -427,17 +427,18 @@ http.createServer(async (req, res) => {
   const p = decodeURIComponent(url.pathname);
   const remote = isRemote(req);
 
-  if (remote) {
+  // PUBLIC=on : site en ligne ouvert à tous (toujours en lecture seule), sans mot de passe
+  if (remote && process.env.PUBLIC !== "on") {
     if (!SITE_PASSWORD) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Accès extérieur désactivé (pas de mot de passe configuré)."); }
     if (!passwordOk(req)) {
       res.writeHead(401, { "WWW-Authenticate": 'Basic realm="KD6-Brawl", charset="UTF-8"', "Content-Type": "text/plain; charset=utf-8" });
       return res.end("Mot de passe requis.");
     }
-    // Lecture seule : les visiteurs ne peuvent rien modifier
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      res.writeHead(403, { "Content-Type": "application/json" });
-      return res.end(JSON.stringify({ error: "Lecture seule : seul le propriétaire du site peut modifier." }));
-    }
+  }
+  // Lecture seule pour tous les visiteurs extérieurs : ils ne peuvent rien modifier
+  if (remote && req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(403, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ error: "Lecture seule : seul le propriétaire du site peut modifier." }));
   }
 
   // Proxy d'images (pour pouvoir dessiner les images dans le générateur de carte)

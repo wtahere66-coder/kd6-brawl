@@ -12,5 +12,7 @@ services:
         value: https://bsproxy.royaleapi.dev/v1
       - key: CRAWL
         value: "off"
+      - key: PUBLIC
+        value: "on"
       - key: BRAWL_API_KEY
         sync: false
