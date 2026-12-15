@@ -416,7 +416,7 @@ async function pageEvents() {
 // ---------- Routeur ----------
 function route() {
   const [, page, arg, sub] = location.hash.split("/");
-  const active = ["classements", "meta", "evenements", "brawlers"].includes(page) ? page
+  const active = ["classements", "meta", "evenements", "brawlers", "compare"].includes(page) ? page
     : page === "profil" && arg && cleanTag(arg) === getMyTag() ? "moi" : "accueil";
   updateMyLink();
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === active));
@@ -426,6 +426,7 @@ function route() {
   if (page === "meta") return pageMeta();
   if (page === "evenements") return pageEvents();
   if (page === "brawlers") return pageBrawlers();
+  if (page === "compare") return pageCompare(arg, sub);
   pageHome();
 }
 
