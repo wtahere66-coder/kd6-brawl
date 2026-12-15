@@ -5,23 +5,23 @@ const clamp10 = (x) => Math.max(0, Math.min(10, x));
 function kd6Score(p, battles) {
   const bs = p.brawlers || [];
   const parts = [];
-  parts.push({ label: "Trophées", w: 0.3, v: clamp10(((p.trophies - 5000) / (150000 - 5000)) * 10), info: fmt(p.trophies) });
+  parts.push({ label: "Trophies", w: 0.3, v: clamp10(((p.trophies - 5000) / (150000 - 5000)) * 10), info: fmt(p.trophies) });
   const rank = p.highestAllTimeRankedRank || p.rankedRank || 0;
-  parts.push({ label: "Meilleur rang classé", w: 0.2, v: clamp10((rank / 22) * 10), info: rankFr(p.highestAllTimeRankedRankName) });
+  parts.push({ label: "Best ranked rank", w: 0.2, v: clamp10((rank / 22) * 10), info: rankFr(p.highestAllTimeRankedRankName) });
   const avgPrest = bs.length ? (p.totalPrestigeLevel || 0) / bs.length : 0;
-  parts.push({ label: "Prestige", w: 0.15, v: clamp10((avgPrest / 2) * 10), info: `${fmt(p.totalPrestigeLevel)} au total` });
+  parts.push({ label: "Prestige", w: 0.15, v: clamp10((avgPrest / 2) * 10), info: `${fmt(p.totalPrestigeLevel)} in total` });
   const prog = bs.length ? bs.reduce((s, b) => s + (b.power / 11 + Math.min(2, b.gadgets?.length || 0) / 2 + Math.min(2, b.starPowers?.length || 0) / 2 + (b.hyperCharges?.length ? 1 : 0)) / 4, 0) / bs.length : 0;
-  parts.push({ label: "Progression des brawlers", w: 0.15, v: clamp10(prog * 10), info: `${Math.round(prog * 100)} % complété` });
+  parts.push({ label: "Brawler progress", w: 0.15, v: clamp10(prog * 10), info: `${Math.round(prog * 100)}% complete` });
   if (battles) {
     const res = battles.map((b) => outcome(b, p.tag)).filter((r) => r !== "draw");
     if (res.length >= 10) {
       const wr = res.filter((r) => r === "victory").length / res.length;
-      parts.push({ label: "Taux de victoire récent", w: 0.2, v: clamp10(((wr - 0.35) / 0.35) * 10), info: `${pct(wr)} sur ${res.length} parties` });
+      parts.push({ label: "Recent win rate", w: 0.2, v: clamp10(((wr - 0.35) / 0.35) * 10), info: `${pct(wr)} over ${res.length} battles` });
     }
   }
   const W = parts.reduce((s, x) => s + x.w, 0);
   const score = parts.reduce((s, x) => s + x.v * x.w, 0) / W;
-  const levels = [[3, "Débutant"], [5, "Moyen"], [6.5, "Bon"], [8, "Très bon"], [9, "Expert"], [11, "Légende"]];
+  const levels = [[3, "Beginner"], [5, "Average"], [6.5, "Good"], [8, "Very good"], [9, "Expert"], [11, "Legend"]];
   return { score, label: levels.find(([t]) => score < t)[1], parts };
 }
 
@@ -32,7 +32,7 @@ function scoreHtml(p, battles) {
   return `
     <div class="card score-card" style="margin-top:20px">
       <div class="score-ring">
-        <svg viewBox="0 0 100 100" role="img" aria-label="Score KD6 ${s.score.toFixed(1)} sur 10">
+        <svg viewBox="0 0 100 100" role="img" aria-label="KD6 score ${s.score.toFixed(1)} out of 10">
           <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>
           <circle cx="50" cy="50" r="42" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"
             stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>
@@ -40,7 +40,7 @@ function scoreHtml(p, battles) {
         <div class="score-num"><span class="big-num">${s.score.toFixed(1)}</span><span class="muted small">/ 10</span></div>
       </div>
       <div style="flex:1;min-width:240px">
-        <div class="label muted small" style="text-transform:uppercase;letter-spacing:1px;font-weight:700">Score KD6</div>
+        <div class="label muted small" style="text-transform:uppercase;letter-spacing:1px;font-weight:700">KD6 Score</div>
         <h3 style="margin:2px 0 10px;color:${col};font-size:1.5rem">${s.label}</h3>
         <div class="score-parts">${s.parts.map((x) => `
           <div class="sp-row" title="${esc(x.info)}">
@@ -48,7 +48,7 @@ function scoreHtml(p, battles) {
             <div class="bar-track"><span style="width:${x.v * 10}%;background:${col}"></span></div>
             <strong>${x.v.toFixed(1)}</strong>
           </div>`).join("")}</div>
-        <div class="small muted" style="margin-top:8px">Note calculée par KD6-Brawl : trophées 30 %, classé 20 %, prestige 15 %, progression 15 %, taux de victoire récent 20 %.${battles ? "" : " (Le taux de victoire s'ajoute dès que les parties sont chargées.)"}</div>
+        <div class="small muted" style="margin-top:8px">Score calculated by KD6-Brawl: trophies 30%, ranked 20%, prestige 15%, progress 15%, recent win rate 20%.${battles ? "" : " (Win rate is added once battles have loaded.)"}</div>
       </div>
     </div>`;
 }
@@ -256,7 +256,7 @@ async function renderFavorites() {
 // ---------- Page Brawlers ----------
 const bpState = { q: "", sort: "tier" };
 async function pageBrawlers() {
-  app.innerHTML = `<h1>Brawlers</h1><p class="muted">Tous les brawlers sortis, leurs gadgets, pouvoirs stars et leur force dans la méta.</p><div id="bp">${loading("Chargement des brawlers et de la méta…")}</div>`;
+  app.innerHTML = `<h1>Brawlers</h1><p class="muted">Every released brawler, their gadgets, star powers and how strong they are in the meta.</p><div id="bp">${loading("Loading brawlers and meta…")}</div>`;
   let meta = null;
   try { meta = await api("/api/meta"); } catch {}
   const tierOf = {}, statOf = {};
@@ -284,25 +284,25 @@ async function pageBrawlers() {
         <summary>
           ${img(brawlerImg(b.id), b.name)}
           <div class="bp-main"><div class="bp-name">${esc(cap(b.name))}</div>
-            <div class="small muted">${st?.picks ? `${pct(st.winRate)} de victoires · ${pct(st.pickRate)} de popularité${st.lowData ? " · peu de données" : ""}` : "Pas joué par les meilleurs joueurs"}</div></div>
+            <div class="small muted">${st?.picks ? `${pct(st.winRate)} win rate · ${pct(st.pickRate)} pick rate${st.lowData ? " · little data" : ""}` : "Not played by top players"}</div></div>
           ${t ? `<span class="bp-tier" style="background:var(--t-${t.toLowerCase()})">${t}</span>` : `<span class="bp-tier none">–</span>`}
         </summary>
         <div class="bp-body">
           <div><div class="label">${IC.gadget} Gadgets</div>${(b.gadgets || []).map((g) => `<div class="bp-item g">${esc(cap(g.name))}</div>`).join("") || '<div class="muted small">—</div>'}</div>
-          <div><div class="label">${IC.star} Pouvoirs stars</div>${(b.starPowers || []).map((g) => `<div class="bp-item sp">${esc(cap(g.name))}</div>`).join("") || '<div class="muted small">—</div>'}</div>
-          <div><div class="label">🗺 Meilleurs modes</div>${bestModes(b.name).map(([m, x]) => `<div class="bp-item">${esc(modeName(m))} <span class="muted small">${pct(x.winRate)}</span></div>`).join("") || '<div class="muted small">—</div>'}</div>
-          <div style="grid-column:1/-1"><a class="chip" href="#/classements" data-rank-brawler="${b.id}">${IC.trophy} Voir le classement de ${esc(cap(b.name))} →</a></div>
+          <div><div class="label">${IC.star} Star Powers</div>${(b.starPowers || []).map((g) => `<div class="bp-item sp">${esc(cap(g.name))}</div>`).join("") || '<div class="muted small">—</div>'}</div>
+          <div><div class="label">🗺 Best modes</div>${bestModes(b.name).map(([m, x]) => `<div class="bp-item">${esc(modeName(m))} <span class="muted small">${pct(x.winRate)}</span></div>`).join("") || '<div class="muted small">—</div>'}</div>
+          <div style="grid-column:1/-1"><a class="chip" href="#/classements" data-rank-brawler="${b.id}">${IC.trophy} See ${esc(cap(b.name))} rankings →</a></div>
         </div>
       </details>`;
-    }).join("") || `<p class="muted">Aucun brawler.</p>`;
+    }).join("") || `<p class="muted">No brawlers.</p>`;
     document.querySelectorAll("[data-rank-brawler]").forEach((a) => (a.onclick = () => { rankState.type = "brawlers"; rankState.brawler = a.dataset.rankBrawler; }));
   };
 
   document.getElementById("bp").innerHTML = `
     <div class="toolbar">
-      <input id="bp-q" class="input" placeholder="🔍 Chercher un brawler" value="${esc(bpState.q)}">
+      <input id="bp-q" class="input" placeholder="🔍 Search a brawler" value="${esc(bpState.q)}">
       <select id="bp-sort">
-        ${[["tier", "Trier : tier méta"], ["wr", "Trier : taux de victoire"], ["pick", "Trier : popularité"], ["name", "Trier : nom"], ["new", "Trier : plus récents"]]
+        ${[["tier", "Sort: meta tier"], ["wr", "Sort: win rate"], ["pick", "Sort: popularity"], ["name", "Sort: name"], ["new", "Sort: newest"]]
           .map(([k, l]) => `<option value="${k}" ${bpState.sort === k ? "selected" : ""}>${l}</option>`).join("")}
       </select>
       <span class="muted small">${brawlerList.length} brawlers</span>

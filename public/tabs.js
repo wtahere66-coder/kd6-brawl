@@ -1,7 +1,7 @@
 // KD6-Brawl — onglets Parties et Tendances
-const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-const CATS = [["all", "Toutes", "🎮"], ["trophees", "Trophées", IC.trophy], ["classe", "Classé", IC.ranked], ["amical", "Amical", "🤝"]];
-const FORMAT_FR = { "3v3": "3c3", solo: "Solo", duo: "Duo", trio: "Trio", "1v1": "1c1", "5v5": "5c5", autre: "Autre" };
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const CATS = [["all", "All", "🎮"], ["trophees", "Trophies", IC.trophy], ["classe", "Ranked", IC.ranked], ["amical", "Friendly", "🤝"]];
+const FORMAT_FR = { "3v3": "3v3", solo: "Solo", duo: "Duo", trio: "Trio", "1v1": "1v1", "5v5": "5v5", autre: "Other" };
 const FORMAT_COL = { "3v3": "#4d8dff", solo: "#8fd14f", duo: "#4ddbff", trio: "#b05cff", "1v1": "#ff5c7a", "5v5": "#ffb347", autre: "#8b8fa8" };
 
 // ---------- Outils parties ----------
@@ -45,12 +45,12 @@ function playerRow(x, myTag, starTag) {
   return `<div class="prow ${x.tag === myTag ? "me" : ""}">
     ${img(brawlerImg(x.brawler.id), x.brawler.name)}
     <div class="pname">
-      <a href="#/profil/${cleanTag(x.tag)}">${esc(x.name)}</a>${x.tag === starTag ? ' <span title="Joueur star">⭐</span>' : ""}
+      <a href="#/profil/${cleanTag(x.tag)}">${esc(x.name)}</a>${x.tag === starTag ? ' <span title="Star player">⭐</span>' : ""}
       <div class="muted small">${esc(cap(x.brawler.name))} · ${IC.power}${x.brawler.power ?? "?"} · ${IC.trophy}${fmt(x.brawler.trophies)}</div>
     </div>
     ${s ? `<div class="pstats small">
-      <span title="Kills">⚔ ${s.kills ?? 0}</span><span title="Morts">💀 ${s.deaths ?? 0}</span>
-      <span title="Dégâts infligés">💥 ${fmt(s.damageDealt)}</span>${s.healing ? `<span title="Soins">💚 ${fmt(s.healing)}</span>` : ""}
+      <span title="Kills">⚔ ${s.kills ?? 0}</span><span title="Deaths">💀 ${s.deaths ?? 0}</span>
+      <span title="Damage dealt">💥 ${fmt(s.damageDealt)}</span>${s.healing ? `<span title="Healing">💚 ${fmt(s.healing)}</span>` : ""}
     </div>` : ""}
   </div>`;
 }
@@ -59,24 +59,24 @@ function battleDetail(b, myTag) {
   const bt = b.battle || {};
   const mode = bt.mode || b.event?.mode;
   const res = outcome(b, myTag);
-  const label = bt.result ? { victory: "Victoire", defeat: "Défaite", draw: "Égalité" }[bt.result] : bt.rank ? `Rang #${bt.rank}` : "—";
+  const label = bt.result ? { victory: "Victory", defeat: "Defeat", draw: "Draw" }[bt.result] : bt.rank ? `Rank #${bt.rank}` : "—";
   const me = findMe(b, myTag);
   const star = bt.starPlayer?.tag;
   const sd = sides(b, myTag);
   const teamsHtml = sd && bt.result
     ? `<div class="teams">
-        <div><div class="team-h wr-good">Ton équipe</div>${sd.mine.map((x) => playerRow(x, myTag, star)).join("")}</div>
-        <div><div class="team-h wr-bad">Adversaires</div>${sd.other.map((x) => playerRow(x, myTag, star)).join("")}</div>
+        <div><div class="team-h wr-good">Your team</div>${sd.mine.map((x) => playerRow(x, myTag, star)).join("")}</div>
+        <div><div class="team-h wr-bad">Opponents</div>${sd.other.map((x) => playerRow(x, myTag, star)).join("")}</div>
       </div>`
     : `<div class="teams one">${(bt.players || (bt.teams || []).flat()).map((x) => playerRow(x, myTag, star)).join("")}</div>`;
   const tc = bt.trophyChange;
-  const catTag = { classe: '<span class="type-tag">Classé</span>', amical: '<span class="type-tag friendly">Amical</span>' }[catOf(b)] || "";
+  const catTag = { classe: '<span class="type-tag">Ranked</span>', amical: '<span class="type-tag friendly">Friendly</span>' }[catOf(b)] || "";
   return `<details class="battle-d ${res}">
     <summary class="battle">
       <div class="bar"></div>
       <div>
         <div><span class="res">${label}</span> · <strong>${esc(modeName(mode))}</strong> <span class="muted small">${esc(b.event?.map || "")}</span>
-          ${star === myTag ? '<span class="star-tag">⭐ Joueur star</span>' : ""}${catTag}</div>
+          ${star === myTag ? '<span class="star-tag">⭐ Star player</span>' : ""}${catTag}</div>
         <div class="mini-brawlers" style="margin-top:6px">${me ? img(brawlerImg(me.brawler.id), me.brawler.name) : ""}
           ${me?.stats ? `<span class="muted small" style="align-self:center">⚔ ${me.stats.kills ?? 0} · 💀 ${me.stats.deaths ?? 0} · 💥 ${fmt(me.stats.damageDealt)}</span>` : ""}</div>
       </div>
@@ -93,7 +93,7 @@ function battleDetail(b, myTag) {
 const bState = { cat: "all", brawler: "", mode: "", map: "", from: "", to: "", days: 14, heat: "n", bsort: "n" };
 
 async function tabBattles(p, body) {
-  body.innerHTML = loading("Chargement des parties…");
+  body.innerHTML = loading("Loading battles…");
   let all;
   try { all = (await api(`/api/player/${cleanTag(p.tag)}/battles`)).items || []; }
   catch (e) { body.innerHTML = errorBox(e.message); return; }
@@ -108,12 +108,12 @@ async function tabBattles(p, body) {
     <div class="card filters">
       <div class="tabs" id="bcat">${CATS.map(([k, l, e]) => `<button data-k="${k}" class="${bState.cat === k ? "active" : ""}">${e} ${l}</button>`).join("")}</div>
       <div class="filter-grid">
-        <label>Brawler<select id="fbrawler">${opt("", "Tous", bState.brawler)}${myBrawlers.map((n) => opt(n, cap(n), bState.brawler)).join("")}</select></label>
-        <label>Mode<select id="fmode">${opt("", "Tous", bState.mode)}${modes.map((m) => opt(m, modeName(m), bState.mode)).join("")}</select></label>
-        <label>Carte<select id="fmap">${opt("", "Toutes", bState.map)}${maps.map((m) => opt(m, m, bState.map)).join("")}</select></label>
-        <label>Du<input type="date" id="ffrom" class="input" value="${bState.from}"></label>
-        <label>Au<input type="date" id="fto" class="input" value="${bState.to}"></label>
-        <button class="btn btn-ghost" id="freset">Réinitialiser</button>
+        <label>Brawler<select id="fbrawler">${opt("", "All", bState.brawler)}${myBrawlers.map((n) => opt(n, cap(n), bState.brawler)).join("")}</select></label>
+        <label>Mode<select id="fmode">${opt("", "All", bState.mode)}${modes.map((m) => opt(m, modeName(m), bState.mode)).join("")}</select></label>
+        <label>Map<select id="fmap">${opt("", "All", bState.map)}${maps.map((m) => opt(m, m, bState.map)).join("")}</select></label>
+        <label>From<input type="date" id="ffrom" class="input" value="${bState.from}"></label>
+        <label>To<input type="date" id="fto" class="input" value="${bState.to}"></label>
+        <button class="btn btn-ghost" id="freset">Reset</button>
       </div>
     </div>
     <div id="bview"></div>`;
@@ -146,17 +146,17 @@ async function tabBattles(p, body) {
         && (!from || d >= from) && (!to || d <= to);
     });
     const view = document.getElementById("bview");
-    if (!list.length) { view.innerHTML = `<p class="muted" style="margin-top:20px">Aucune partie ne correspond à ces filtres.</p>`; return; }
+    if (!list.length) { view.innerHTML = `<p class="muted" style="margin-top:20px">No battles match these filters.</p>`; return; }
     view.innerHTML = summaryHtml(list, tag) + highlightsHtml(list, tag) +
       `<div class="sec-grid">
-        ${sec("Résultats par jour", `<div id="daily"></div>`)}
-        ${sec("Heures de jeu", `<div id="heat"></div>`)}
+        ${sec("Results per day", `<div id="daily"></div>`)}
+        ${sec("Play hours", `<div id="heat"></div>`)}
       </div>
       <div class="sec-grid">
         ${sec(`Brawlers`, `<div id="btable"></div>`)}
-        ${sec("Modes de jeu", modesHtml(list, tag))}
+        ${sec("Game modes", modesHtml(list, tag))}
       </div>
-      ${sec(`Parties`, `<div class="battles">${list.slice(0, 150).map((b) => battleDetail(b, tag)).join("")}</div>`)}`;
+      ${sec(`Battles`, `<div class="battles">${list.slice(0, 150).map((b) => battleDetail(b, tag)).join("")}</div>`)}`;
     renderDaily(list, tag);
     renderHeat(list, tag);
     renderBrawlerTable(list, tag);
@@ -186,16 +186,16 @@ function summaryHtml(list, tag) {
   return `
     <div class="card summary">
       <div class="sum-main">
-        <div class="label">Taux de victoire <span class="muted small">· ${fmt(list.length)} parties</span></div>
+        <div class="label">Win rate <span class="muted small">· ${fmt(list.length)} battles</span></div>
         <div class="big-num" style="font-size:2.4rem">${pct(w / Math.max(1, w + l))}</div>
-        <div class="wl3"><span class="w" style="flex:${w}">${w} V</span>${d ? `<span class="d" style="flex:${d}">${d}</span>` : ""}<span class="l" style="flex:${l}">${l} D</span></div>
+        <div class="wl3"><span class="w" style="flex:${w}">${w} W</span>${d ? `<span class="d" style="flex:${d}">${d}</span>` : ""}<span class="l" style="flex:${l}">${l} L</span></div>
       </div>
       <div class="sum-grid">
-        <div class="stat"><div class="label">⭐ Taux de MVP</div><div class="big-num">${withStar.length ? pct(stars / withStar.length) : "—"}</div><div class="small muted">${stars} fois joueur star</div></div>
-        <div class="stat"><div class="label">⚔ Kills / 💀 Morts</div><div class="big-num">${mine.length ? `${(kills / mine.length).toFixed(1)} / ${(deaths / mine.length).toFixed(1)}` : "—"}</div><div class="small muted">Ratio K/D ${deaths ? (kills / deaths).toFixed(2) : kills ? "∞" : "—"}</div></div>
-        <div class="stat"><div class="label">💥 Dégâts moyens</div><div class="big-num">${mine.length ? fmt(Math.round(sum((s) => s.damageDealt) / mine.length)) : "—"}</div><div class="small muted">💚 Soins ${mine.length ? fmt(Math.round(sum((s) => s.healing) / mine.length)) : "—"}</div></div>
-        <div class="stat"><div class="label">${IC.streak} Meilleures séries</div><div class="big-num"><span class="wr-good">${bestW} V</span> / <span class="wr-bad">${bestL} D</span></div><div class="small muted">En cours : ${cur} ${first === "victory" ? "victoire" : "défaite"}${cur > 1 ? "s" : ""}</div></div>
-        <div class="stat"><div class="label">⏱ Durée moyenne</div><div class="big-num">${avgDur ? fmtDur(avgDur) : "—"}</div><div class="small muted">Total ${Math.round(durs.reduce((a, b) => a + b, 0) / 60)} min</div></div>
+        <div class="stat"><div class="label">⭐ MVP rate</div><div class="big-num">${withStar.length ? pct(stars / withStar.length) : "—"}</div><div class="small muted">${stars} times star player</div></div>
+        <div class="stat"><div class="label">⚔ Kills / 💀 Deaths</div><div class="big-num">${mine.length ? `${(kills / mine.length).toFixed(1)} / ${(deaths / mine.length).toFixed(1)}` : "—"}</div><div class="small muted">K/D ratio ${deaths ? (kills / deaths).toFixed(2) : kills ? "∞" : "—"}</div></div>
+        <div class="stat"><div class="label">💥 Average damage</div><div class="big-num">${mine.length ? fmt(Math.round(sum((s) => s.damageDealt) / mine.length)) : "—"}</div><div class="small muted">💚 Healing ${mine.length ? fmt(Math.round(sum((s) => s.healing) / mine.length)) : "—"}</div></div>
+        <div class="stat"><div class="label">${IC.streak} Best streaks</div><div class="big-num"><span class="wr-good">${bestW} W</span> / <span class="wr-bad">${bestL} L</span></div><div class="small muted">Current: ${cur} ${first === "victory" ? "win" : "loss"}${cur > 1 ? (first === "victory" ? "s" : "es") : ""}</div></div>
+        <div class="stat"><div class="label">⏱ Average duration</div><div class="big-num">${avgDur ? fmtDur(avgDur) : "—"}</div><div class="small muted">Total ${Math.round(durs.reduce((a, b) => a + b, 0) / 60)} min</div></div>
       </div>
     </div>`;
 }
@@ -225,21 +225,21 @@ function highlightsHtml(list, tag) {
     return e[0];
   };
   const card = (title, entry, kind) => {
-    if (!entry) return `<div class="hl"><div class="label">${title}</div><div class="muted small">Pas assez de parties</div></div>`;
+    if (!entry) return `<div class="hl"><div class="label">${title}</div><div class="small muted">Not enough battles</div></div>`;
     const [k, o] = entry;
     const visual = kind === "brawler" ? img(brawlerImg(k), k) : kind === "mate" ? img(brawlerImg(o.brawler), o.brawler) : `<div class="hl-map">🗺</div>`;
     const name = kind === "brawler" ? cap(k) : kind === "mate" ? o.name : k;
     return `<div class="hl">${visual}<div style="min-width:0"><div class="label">${title}</div>
       <div class="hl-name" title="${esc(name)}">${kind === "mate" ? `<a href="#/profil/${cleanTag(k)}">${esc(name)}</a>` : esc(name)}</div>
-      <div class="small muted">${pct(wrOf(o))} · ${o.w} V ${o.l} D</div></div></div>`;
+      <div class="small muted">${pct(wrOf(o))} · ${o.w} W ${o.l} L</div></div></div>`;
   };
-  return sec(`Points forts`, `<div class="hl-grid">
-    ${card("Meilleur brawler", pick(byB, 1), "brawler")}
-    ${card("Meilleure carte", pick(byMap, 1), "map")}
-    ${card("Carte la plus dure", pick(byMap, -1), "map")}
-    ${card("Ennemi le plus facile", pick(enemy, 1), "brawler")}
-    ${card("Ennemi le plus dur", pick(enemy, -1), "brawler")}
-    ${card("Meilleur coéquipier", pick(mate, 1), "mate")}
+  return sec(`Highlights`, `<div class="hl-grid">
+    ${card("Best brawler", pick(byB, 1), "brawler")}
+    ${card("Best map", pick(byMap, 1), "map")}
+    ${card("Hardest map", pick(byMap, -1), "map")}
+    ${card("Easiest enemy", pick(enemy, 1), "brawler")}
+    ${card("Hardest enemy", pick(enemy, -1), "brawler")}
+    ${card("Best teammate", pick(mate, 1), "mate")}
   </div>`);
 }
 
@@ -260,8 +260,8 @@ function renderDaily(list, tag) {
   const W = 560, H = 220, mid = H / 2, bw = (W - 20) / n;
   const bars = days.map((x, i) => {
     const xx = 10 + i * bw, hw = (x.w / max) * (mid - 22), hl = (x.l / max) * (mid - 22);
-    const lbl = x.d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-    return `<g><title>${lbl} : ${x.w} V · ${x.l} D</title>
+    const lbl = x.d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+    return `<g><title>${lbl}: ${x.w} W · ${x.l} L</title>
       <rect x="${xx}" y="16" width="${bw}" height="${H - 32}" fill="transparent"/>
       ${x.w ? `<rect x="${xx + 2}" y="${mid - hw}" width="${bw - 4}" height="${hw}" rx="3" class="d-win"/>` : ""}
       ${x.l ? `<rect x="${xx + 2}" y="${mid}" width="${bw - 4}" height="${hl}" rx="3" class="d-loss"/>` : ""}
@@ -270,10 +270,10 @@ function renderDaily(list, tag) {
   }).join("");
   el.innerHTML = `
     <div class="toolbar" style="justify-content:space-between">
-      <span class="small"><span class="dot win"></span> Victoires (haut) <span class="dot loss" style="margin-left:10px"></span> Défaites (bas)</span>
-      <div class="tabs small-tabs" id="dtabs">${[14, 30].map((d) => `<button data-d="${d}" class="${bState.days === d ? "active" : ""}">${d} j</button>`).join("")}</div>
+      <span class="small"><span class="dot win"></span> Wins (top) <span class="dot loss" style="margin-left:10px"></span> Losses (bottom)</span>
+      <div class="tabs small-tabs" id="dtabs">${[14, 30].map((d) => `<button data-d="${d}" class="${bState.days === d ? "active" : ""}">${d} d</button>`).join("")}</div>
     </div>
-    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Victoires et défaites par jour">
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Wins and losses per day">
       <line x1="10" x2="${W - 10}" y1="${mid}" y2="${mid}" class="ch-grid"/>${bars}</svg></div>`;
   el.querySelectorAll("#dtabs button").forEach((b) => (b.onclick = () => { bState.days = +b.dataset.d; renderDaily(list, tag); }));
 }
@@ -300,14 +300,14 @@ function renderHeat(list, tag) {
     const bg = v < 0 || c.n === 0 ? "rgba(255,255,255,.04)"
       : bState.heat === "n" ? `rgba(77,141,255,${0.18 + v * 0.82})`
       : `color-mix(in srgb, var(--win) ${Math.round(v * 100)}%, var(--loss))`;
-    return `<div class="hc" style="background:${bg}" title="${DAYS[di]} ${h} h : ${c.n} parties${c.w + c.l ? ` · ${pct(wrOf(c))}` : ""}"></div>`;
+    return `<div class="hc" style="background:${bg}" title="${DAYS[di]} ${h}:00: ${c.n} battles${c.w + c.l ? ` · ${pct(wrOf(c))}` : ""}"></div>`;
   };
   el.innerHTML = `
     <div class="toolbar" style="justify-content:space-between">
-      <span class="small muted">Heure de ton PC</span>
+      <span class="small muted">Your PC's time</span>
       <div class="tabs small-tabs" id="htabs">
-        <button data-k="n" class="${bState.heat === "n" ? "active" : ""}">Parties</button>
-        <button data-k="wr" class="${bState.heat === "wr" ? "active" : ""}">Victoires</button>
+        <button data-k="n" class="${bState.heat === "n" ? "active" : ""}">Battles</button>
+        <button data-k="wr" class="${bState.heat === "wr" ? "active" : ""}">Wins</button>
       </div>
     </div>
     <div class="heat">
@@ -315,8 +315,8 @@ function renderHeat(list, tag) {
       ${grid.map((row, di) => `<div class="hd">${DAYS[di]}</div>${row.map((c, h) => cell(c, di, h)).join("")}`).join("")}
     </div>
     <div class="small" style="margin-top:10px">
-      ${best?.c.n ? `Le plus actif : <strong>${DAYS[best.di]} ${best.h} h</strong>` : ""}
-      ${bw ? `<br>Meilleur taux de victoire : <strong>${bw.h} h – ${(bw.h + 3) % 24} h</strong> · ${pct(wrOf(bw.o))}` : ""}
+      ${best?.c.n ? `Most active: <strong>${DAYS[best.di]} ${best.h}:00</strong>` : ""}
+      ${bw ? `<br>Best win rate: <strong>${bw.h}:00 – ${(bw.h + 3) % 24}:00</strong> · ${pct(wrOf(bw.o))}` : ""}
     </div>`;
   el.querySelectorAll("#htabs button").forEach((b) => (b.onclick = () => { bState.heat = b.dataset.k; renderHeat(list, tag); }));
 }
@@ -335,10 +335,10 @@ function renderBrawlerTable(list, tag) {
   const maxN = Math.max(...rows.map(([, o]) => o.n));
   el.innerHTML = `
     <div class="toolbar"><div class="tabs small-tabs" id="bstabs">
-      <button data-k="n" class="${bState.bsort === "n" ? "active" : ""}">Popularité</button>
-      <button data-k="wr" class="${bState.bsort === "wr" ? "active" : ""}">Taux de victoire</button></div></div>
+      <button data-k="n" class="${bState.bsort === "n" ? "active" : ""}">Popularity</button>
+      <button data-k="wr" class="${bState.bsort === "wr" ? "active" : ""}">Win rate</button></div></div>
     <div class="table-wrap"><table>
-      <thead><tr><th>Brawler</th><th>Parties</th><th>Victoires</th><th class="num">K / D</th><th class="num">Dégâts</th></tr></thead>
+      <thead><tr><th>Brawler</th><th>Battles</th><th>Win rate</th><th class="num">K / D</th><th class="num">Damage</th></tr></thead>
       <tbody>${rows.map(([n, o]) => `<tr>
         <td><div class="player-cell">${img(brawlerImg(n), n)}<strong>${esc(cap(n))}</strong></div></td>
         <td><span class="pick-bar" style="width:${(o.n / maxN) * 70}px"></span> ${o.n}</td>
@@ -365,8 +365,8 @@ function modesHtml(list, tag) {
   const rows = Object.entries(modes).sort((a, b) => b[1].n - a[1].n);
   const maxN = Math.max(...rows.map(([, o]) => o.n));
   return `
-    <div class="fmt-bar">${fmts.map(([f, n]) => `<span style="flex:${n};background:${FORMAT_COL[f]}" title="${FORMAT_FR[f]} : ${n}">${n / total > 0.12 ? Math.round((n / total) * 100) + " %" : ""}</span>`).join("")}</div>
-    <div class="legend small" style="margin:8px 0 12px">${fmts.map(([f, n]) => `<span><span class="dot" style="background:${FORMAT_COL[f]}"></span>${FORMAT_FR[f]} ${Math.round((n / total) * 100)} %</span>`).join("")}</div>
+    <div class="fmt-bar">${fmts.map(([f, n]) => `<span style="flex:${n};background:${FORMAT_COL[f]}" title="${FORMAT_FR[f]}: ${n}">${n / total > 0.12 ? Math.round((n / total) * 100) + "%" : ""}</span>`).join("")}</div>
+    <div class="legend small" style="margin:8px 0 12px">${fmts.map(([f, n]) => `<span><span class="dot" style="background:${FORMAT_COL[f]}"></span>${FORMAT_FR[f]} ${Math.round((n / total) * 100)}%</span>`).join("")}</div>
     <div class="modes">${rows.map(([m, o]) => `
       <details class="mode-row">
         <summary>
@@ -382,7 +382,7 @@ function modesHtml(list, tag) {
 // ---------- Onglet Tendances ----------
 // Période choisie dans Tendances : année / mois / jour ("" = tout)
 const tState = { y: "", m: "", d: "" };
-const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+const MOIS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 function periodRange() {
   if (!tState.y) return [0, Infinity];
   const y = +tState.y;
@@ -393,13 +393,13 @@ function periodRange() {
   return [new Date(y, m, d).getTime(), new Date(y, m, d + 1).getTime()];
 }
 function periodLabel() {
-  if (!tState.y) return "depuis le début";
-  if (!tState.m) return `en ${tState.y}`;
-  if (!tState.d) return `en ${MOIS[+tState.m - 1].toLowerCase()} ${tState.y}`;
-  return `le ${tState.d} ${MOIS[+tState.m - 1].toLowerCase()} ${tState.y}`;
+  if (!tState.y) return "since the start";
+  if (!tState.m) return `in ${tState.y}`;
+  if (!tState.d) return `in ${MOIS[+tState.m - 1]} ${tState.y}`;
+  return `on ${MOIS[+tState.m - 1]} ${tState.d}, ${tState.y}`;
 }
-const RANK_NAMES = ["Bronze I", "Bronze II", "Bronze III", "Argent I", "Argent II", "Argent III", "Or I", "Or II", "Or III",
-  "Diamant I", "Diamant II", "Diamant III", "Mythique I", "Mythique II", "Mythique III", "Légendaire I", "Légendaire II", "Légendaire III",
+const RANK_NAMES = ["Bronze I", "Bronze II", "Bronze III", "Silver I", "Silver II", "Silver III", "Gold I", "Gold II", "Gold III",
+  "Diamond I", "Diamond II", "Diamond III", "Mythic I", "Mythic II", "Mythic III", "Legendary I", "Legendary II", "Legendary III",
   "Masters I", "Masters II", "Masters III", "Pro"];
 const RANK_COL = ["#c0743b", "#c0743b", "#c0743b", "#a9b4c8", "#a9b4c8", "#a9b4c8", "#ffd23f", "#ffd23f", "#ffd23f",
   "#4dc8ff", "#4dc8ff", "#4dc8ff", "#b05cff", "#b05cff", "#b05cff", "#ff4d6d", "#ff4d6d", "#ff4d6d", "#3ddc84", "#3ddc84", "#3ddc84", "#000000"];
@@ -407,18 +407,18 @@ const RANK_COL = ["#c0743b", "#c0743b", "#c0743b", "#a9b4c8", "#a9b4c8", "#a9b4c
 const rankBands = () => RANK_NAMES.map((name, i) => ({ from: (i + 1 - 4) * 500, to: (i + 2 - 4) * 500, label: name, color: RANK_COL[i] })).filter((b) => b.from >= 3000);
 
 async function tabTrends(p, body) {
-  body.innerHTML = loading("Chargement de l'historique…");
+  body.innerHTML = loading("Loading history…");
   const tag = cleanTag(p.tag);
   let hist, items;
   try {
     [hist, items] = await Promise.all([api(`/api/player/${tag}/history`), api(`/api/player/${tag}/battles`).then((r) => r.items || [])]);
   } catch (e) { body.innerHTML = errorBox(e.message); return; }
 
-  const dfmt = (d) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-  // Un seul jour choisi : l'axe montre les heures (« 23 h 19 »), sinon les dates
+  const dfmt = (d) => d.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+  // Un seul jour choisi : l'axe montre les heures (« 23:19 »), sinon les dates
   const tfmt = tState.d
-    ? (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ")
-    : (d) => d.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    ? (d) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+    : (d) => d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const since = hist.trackingSince ? new Date(hist.trackingSince) : null;
   const [from, to] = periodRange();
   const inRange = (t) => t >= from && t < to;
@@ -430,9 +430,9 @@ async function tabTrends(p, body) {
   const daysOf = (y, m) => [...new Set(allTimes.map((t) => new Date(t)).filter((d) => d.getFullYear() === y && d.getMonth() + 1 === m).map((d) => d.getDate()))].sort((a, b) => a - b);
   const opt = (v, l, sel) => `<option value="${v}" ${String(sel) === String(v) ? "selected" : ""}>${l}</option>`;
   const picker = `<div class="period-pick">
-      <label>Année <select id="pk-y">${opt("", "Tout", tState.y)}${years.map((y) => opt(y, y, tState.y)).join("")}</select></label>
-      <label>Mois <select id="pk-m" ${tState.y ? "" : "disabled"}>${opt("", "Tous", tState.m)}${tState.y ? monthsOf(+tState.y).map((m) => opt(m, MOIS[m - 1], tState.m)).join("") : ""}</select></label>
-      <label>Jour <select id="pk-d" ${tState.m ? "" : "disabled"}>${opt("", "Tous", tState.d)}${tState.m ? daysOf(+tState.y, +tState.m).map((d) => opt(d, d, tState.d)).join("") : ""}</select></label>
+      <label>Year <select id="pk-y">${opt("", "All", tState.y)}${years.map((y) => opt(y, y, tState.y)).join("")}</select></label>
+      <label>Month <select id="pk-m" ${tState.y ? "" : "disabled"}>${opt("", "All", tState.m)}${tState.y ? monthsOf(+tState.y).map((m) => opt(m, MOIS[m - 1], tState.m)).join("") : ""}</select></label>
+      <label>Day <select id="pk-d" ${tState.m ? "" : "disabled"}>${opt("", "All", tState.d)}${tState.m ? daysOf(+tState.y, +tState.m).map((d) => opt(d, d, tState.d)).join("") : ""}</select></label>
     </div>`;
   const S = (f) => snaps.filter((s) => f(s) != null).map((s) => ({ x: new Date(s.t), y: f(s) }));
 
@@ -443,14 +443,14 @@ async function tabTrends(p, body) {
 
   const span = snaps.length ? snaps[snaps.length - 1].t - snaps[0].t : 0;
   const trophySeries = snaps.length >= 2 && (span >= 86400e3 || recon.length < 2)
-    ?[{ name: "Record", color: "#4ddbff", pts: S((s) => s.highestTrophies) }, { name: "Trophées actuels", color: "#ffd23f", pts: S((s) => s.trophies) }]
-    : recon.length >= 2 ? [{ name: "Trophées", color: "#ffd23f", pts: recon }] : null;
+    ?[{ name: "Highest", color: "#4ddbff", pts: S((s) => s.highestTrophies) }, { name: "Current trophies", color: "#ffd23f", pts: S((s) => s.trophies) }]
+    : recon.length >= 2 ? [{ name: "Trophies", color: "#ffd23f", pts: recon }] : null;
   const eloPts = S((s) => s.rankedElo);
   const avgPts = S((s) => (s.brawlers ? Math.round(s.trophies / s.brawlers) : null));
   const prestPts = S((s) => s.totalPrestigeLevel);
   const fewMsg = tState.y
-    ? `<p class="muted">Pas de données ${periodLabel()}. Choisis une autre date.</p>`
-    : `<p class="muted">Pas encore assez de relevés : le suivi enregistre ton compte toutes les heures, la courbe apparaîtra bientôt.</p>`;
+    ? `<p class="muted">No data ${periodLabel()}. Pick another date.</p>`
+    : `<p class="muted">Not enough snapshots yet: tracking saves your account every hour, the chart will show up soon.</p>`;
 
   const byMode = {}, byBrawler = {};
   for (const b of items) {
@@ -468,33 +468,33 @@ async function tabTrends(p, body) {
     <div class="card track-card" style="margin-top:20px">
       <div class="track-dot ${hist.tracked ? "on" : ""}"></div>
       <div style="flex:1;min-width:220px">
-        <strong>${hist.tracked ? "Suivi automatique activé" : "Suivi à chaque visite"}</strong>
-        <div class="small muted">${hist.tracked ? "Ce compte est enregistré toutes les heures tant que le serveur tourne." : "Ce compte est enregistré à chaque visite de son profil."}
-          ${since ? ` Historique depuis le ${dfmt(since)}.` : ""}</div>
+        <strong>${hist.tracked ? "Auto tracking on" : "Tracked on each visit"}</strong>
+        <div class="small muted">${hist.tracked ? "This account is saved every hour while the server is running." : "This account is saved each time its profile is visited."}
+          ${since ? ` History since ${dfmt(since)}.` : ""}</div>
       </div>
       ${picker}
       <div class="stats" style="margin:0;min-width:240px">
-        <div class="stat"><div class="label">Parties gardées</div><div class="big-num">${fmt(hist.storedBattles)}</div></div>
-        <div class="stat"><div class="label">Relevés</div><div class="big-num">${fmt((hist.snapshots || []).length)}</div></div>
+        <div class="stat"><div class="label">Saved battles</div><div class="big-num">${fmt(hist.storedBattles)}</div></div>
+        <div class="stat"><div class="label">Snapshots</div><div class="big-num">${fmt((hist.snapshots || []).length)}</div></div>
       </div>
     </div>
 
-    ${sec("Évolution des trophées", trophySeries ? lineChart("ch-tro", trophySeries, tfmt) : fewMsg)}
-    ${sec("Points classés", eloPts.length >= 2
-      ? lineChart("ch-elo", [{ name: "Points actuels", color: "#ffffff", pts: eloPts }], tfmt, { bands: rankBands(), ref: { y: p.highestAllTimeRankedElo, label: `Record ${fmt(p.highestAllTimeRankedElo)}` } })
-      : `<div class="kv"><div class="kv-row"><span>Points actuels</span><strong>${fmt(p.rankedElo)} · ${esc(rankFr(p.rankedRankName))}</strong></div>
-         <div class="kv-row"><span>Record</span><strong>${fmt(p.highestAllTimeRankedElo)} · ${esc(rankFr(p.highestAllTimeRankedRankName))}</strong></div></div>${fewMsg}`)}
+    ${sec("Trophy progress", trophySeries ? lineChart("ch-tro", trophySeries, tfmt) : fewMsg)}
+    ${sec("Ranked points", eloPts.length >= 2
+      ? lineChart("ch-elo", [{ name: "Current points", color: "#ffffff", pts: eloPts }], tfmt, { bands: rankBands(), ref: { y: p.highestAllTimeRankedElo, label: `Best ${fmt(p.highestAllTimeRankedElo)}` } })
+      : `<div class="kv"><div class="kv-row"><span>Current points</span><strong>${fmt(p.rankedElo)} · ${esc(rankFr(p.rankedRankName))}</strong></div>
+         <div class="kv-row"><span>Best</span><strong>${fmt(p.highestAllTimeRankedElo)} · ${esc(rankFr(p.highestAllTimeRankedRankName))}</strong></div></div>${fewMsg}`)}
     <div class="sec-grid">
-      ${sec("Moyenne de trophées par brawler", avgPts.length >= 2 ? lineChart("ch-avg", [{ name: "Moyenne", color: "#ffb347", pts: avgPts }], tfmt) : `<p><strong class="big-num">${fmt(Math.round(p.trophies / p.brawlers.length))}</strong> <span class="muted small">trophées en moyenne</span></p>${fewMsg}`)}
-      ${sec("Prestige total", prestPts.length >= 2 ? lineChart("ch-pre", [{ name: "Prestige total", color: "#34e3a1", pts: prestPts }], tfmt) : `<p><strong class="big-num">${fmt(p.totalPrestigeLevel)}</strong></p>${fewMsg}`)}
+      ${sec("Average trophies per brawler", avgPts.length >= 2 ? lineChart("ch-avg", [{ name: "Average", color: "#ffb347", pts: avgPts }], tfmt) : `<p><strong class="big-num">${fmt(Math.round(p.trophies / p.brawlers.length))}</strong> <span class="muted small">trophies on average</span></p>${fewMsg}`)}
+      ${sec("Total prestige", prestPts.length >= 2 ? lineChart("ch-pre", [{ name: "Total prestige", color: "#34e3a1", pts: prestPts }], tfmt) : `<p><strong class="big-num">${fmt(p.totalPrestigeLevel)}</strong></p>${fewMsg}`)}
     </div>
     <div class="sec-grid">
-      ${sec("Taux de victoire par mode", modeRows.length ? `<div class="bars">${modeRows.map(([m, o]) => barRow(esc(modeName(m)), o)).join("")}</div>` : `<p class="muted">Aucune donnée.</p>`)}
-      ${sec("Tes brawlers les plus joués", brawlerRows.length ? `<div class="bars">${brawlerRows.map(([n, o]) => barRow(`<span class="player-cell">${img(brawlerImg(n), n)}${esc(cap(n))}</span>`, o)).join("")}</div>` : `<p class="muted">Aucune donnée.</p>`)}
+      ${sec("Win rate by mode", modeRows.length ? `<div class="bars">${modeRows.map(([m, o]) => barRow(esc(modeName(m)), o)).join("")}</div>` : `<p class="muted">No data.</p>`)}
+      ${sec("Your most played brawlers", brawlerRows.length ? `<div class="bars">${brawlerRows.map(([n, o]) => barRow(`<span class="player-cell">${img(brawlerImg(n), n)}${esc(cap(n))}</span>`, o)).join("")}</div>` : `<p class="muted">No data.</p>`)}
     </div>
-    ${sec("Historique des pseudos", hist.names?.length ? `
-      <div class="table-wrap"><table><thead><tr><th>Vu à partir du</th><th>Pseudo</th></tr></thead>
-      <tbody>${hist.names.map((n) => `<tr><td>${dfmt(new Date(n.t))}</td><td><strong>${esc(n.name)}</strong></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Aucun historique.</p>`)}`;
+    ${sec("Name history", hist.names?.length ? `
+      <div class="table-wrap"><table><thead><tr><th>Seen since</th><th>Name</th></tr></thead>
+      <tbody>${hist.names.map((n) => `<tr><td>${dfmt(new Date(n.t))}</td><td><strong>${esc(n.name)}</strong></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No history.</p>`)}`;
 
   const pick = (k, reset) => (e) => { tState[k] = e.target.value; reset.forEach((r) => (tState[r] = "")); tabTrends(p, body); };
   document.getElementById("pk-y").onchange = pick("y", ["m", "d"]);
@@ -590,7 +590,7 @@ function bindChart(id) {
       topMost = Math.min(topMost, ly);
       dots[si].style.cssText = `left:${lx}px;top:${ly}px;background:${s.color}`;
       const prev = s.pts[j - 1], diff = prev ? p.y - prev.y : 0;
-      return `<div><span class="dot" style="background:${s.color}"></span>${esc(s.name)} : <strong>${fmt(p.y)}</strong>${prev && diff ? ` <span class="${diff >= 0 ? "wr-good" : "wr-bad"}">${diff >= 0 ? "+" : ""}${fmt(diff)}</span>` : ""}</div>`;
+      return `<div><span class="dot" style="background:${s.color}"></span>${esc(s.name)}: <strong>${fmt(p.y)}</strong>${prev && diff ? ` <span class="${diff >= 0 ? "wr-good" : "wr-bad"}">${diff >= 0 ? "+" : ""}${fmt(diff)}</span>` : ""}</div>`;
     });
     const [lx] = toPx(px, 0);
     tip.innerHTML = `<div class="muted small">${esc(c.fmtX(new Date(tx)))}</div>${lines.join("")}`;

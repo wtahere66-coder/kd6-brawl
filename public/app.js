@@ -13,7 +13,7 @@ function updateMyLink() {
   if (!a) return;
   const t = getMyTag();
   a.href = t ? `#/profil/${t}` : "#/";
-  a.title = t ? "Ton compte" : "Cherche ton compte, puis appuie sur le marque-page sur ton profil";
+  a.title = t ? "Your account" : "Find your account, then press the bookmark on your profile";
 }
 const CDN = "https://cdn.brawlify.com";
 let DEMO_MODE = false;
@@ -28,21 +28,21 @@ let brawlerIds = {}; // NOM -> id
 let brawlerList = [];
 
 const MODE_FR = {
-  gemGrab: "Razzia de gemmes", brawlBall: "Brawlball", heist: "Braquage", bounty: "Prime",
-  knockout: "Hors-jeu", hotZone: "Zone réservée", soloShowdown: "Survivant solo",
-  duoShowdown: "Survivant duo", trioShowdown: "Survivant trio", wipeout: "Élimination",
-  duels: "Duels", siege: "Siège", basketBrawl: "Basket Brawl", volleyBrawl: "Volley Brawl",
-  payload: "Convoi", bossFight: "Boss", roboRumble: "Robo-attaque", bigGame: "Chasse au gros", unknown: "Autre",
+  gemGrab: "Gem Grab", brawlBall: "Brawl Ball", heist: "Heist", bounty: "Bounty",
+  knockout: "Knockout", hotZone: "Hot Zone", soloShowdown: "Solo Showdown",
+  duoShowdown: "Duo Showdown", trioShowdown: "Trio Showdown", wipeout: "Wipeout",
+  duels: "Duels", siege: "Siege", basketBrawl: "Basket Brawl", volleyBrawl: "Volley Brawl",
+  payload: "Payload", bossFight: "Boss Fight", roboRumble: "Robo Rumble", bigGame: "Big Game", unknown: "Other",
 };
-const COUNTRIES = [["global", "🌍 Mondial"], ["FR", "🇫🇷 France"], ["BE", "🇧🇪 Belgique"], ["CH", "🇨🇭 Suisse"], ["CA", "🇨🇦 Canada"],
-  ["MA", "🇲🇦 Maroc"], ["DZ", "🇩🇿 Algérie"], ["TN", "🇹🇳 Tunisie"], ["US", "🇺🇸 États-Unis"], ["DE", "🇩🇪 Allemagne"],
-  ["ES", "🇪🇸 Espagne"], ["IT", "🇮🇹 Italie"], ["BR", "🇧🇷 Brésil"], ["GB", "🇬🇧 Royaume-Uni"]];
+const COUNTRIES = [["global", "🌍 Global"], ["FR", "🇫🇷 France"], ["BE", "🇧🇪 Belgium"], ["CH", "🇨🇭 Switzerland"], ["CA", "🇨🇦 Canada"],
+  ["MA", "🇲🇦 Morocco"], ["DZ", "🇩🇿 Algeria"], ["TN", "🇹🇳 Tunisia"], ["US", "🇺🇸 United States"], ["DE", "🇩🇪 Germany"],
+  ["ES", "🇪🇸 Spain"], ["IT", "🇮🇹 Italy"], ["BR", "🇧🇷 Brazil"], ["GB", "🇬🇧 United Kingdom"]];
 
 // ---------- Utilitaires ----------
 // Échappe le texte, et retire les codes couleur du jeu dans les pseudos/clubs (ex. « <c5>Elox</c> »)
 const esc = (s) => String(s ?? "").replace(/<\/?c\d*>/gi, "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
-const pct = (x) => (x * 100).toFixed(1) + " %";
+const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+const pct = (x) => (x * 100).toFixed(1) + "%";
 const cap = (s) => String(s).toLowerCase().replace(/(^|[\s.-])\S/g, (c) => c.toUpperCase());
 const modeName = (m) => {
   if (MODE_FR[m]) return MODE_FR[m];
@@ -61,13 +61,13 @@ const img = (src, alt, cls = "") => `<img ${cls ? `class="${cls}"` : ""} src="${
 const parseTime = (t) => new Date(t.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6"));
 const ago = (d) => {
   const m = Math.round((Date.now() - d) / 60000);
-  if (m < 60) return `il y a ${m} min`;
-  if (m < 1440) return `il y a ${Math.round(m / 60)} h`;
-  return `il y a ${Math.round(m / 1440)} j`;
+  if (m < 60) return `${m} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} h ago`;
+  return `${Math.round(m / 1440)} d ago`;
 };
 const nameColor = (p) => (p.nameColor ? "#" + p.nameColor.slice(-6) : "#ffffff");
 const rankClass = (t) => (t >= 2000 ? "r-ultra" : t >= 1500 ? "r-legend" : t >= 1000 ? "r-mythic" : t >= 750 ? "r-epic" : t >= 500 ? "r-rare" : "r-common");
-const loading = (msg = "Chargement…") => `<div class="loading"><div class="spinner"></div>${msg}</div>`;
+const loading = (msg = "Loading…") => `<div class="loading"><div class="spinner"></div>${msg}</div>`;
 const errorBox = (msg) => `<div class="error">⚠ ${esc(msg)}</div>`;
 
 async function api(path) {
@@ -77,7 +77,7 @@ async function api(path) {
   }
   const res = await fetch(path);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(res.status === 404 ? "Introuvable. Vérifie le tag." : data.error || `Erreur ${res.status}`);
+  if (!res.ok) throw new Error(res.status === 404 ? "Not found. Check the tag." : data.error || `Error ${res.status}`);
   return data;
 }
 
@@ -106,7 +106,7 @@ function setupSearch() {
         ${img(iconImg(p.icon || 28000000), "")}
         <span class="sug-name">${esc(p.name)}<span class="muted small"> ${esc(p.tag)}</span></span>
         ${p.trophies ? `<span class="small trophy">${fmt(p.trophies)}</span>` : ""}</a>`).join("")
-    : `<div class="sug-empty">Aucun joueur nommé « ${esc(q)} » parmi les ${fmt(r.known)} joueurs connus du site. Essaie avec son <strong>#tag</strong>.</div>`;
+    : `<div class="sug-empty">No player named "${esc(q)}" among the ${fmt(r.known)} players the site knows. Try their <strong>#tag</strong>.</div>`;
 
   input.oninput = () => {
     clearTimeout(timer);
@@ -133,16 +133,16 @@ function setupSearch() {
     e.preventDefault();
     const q = input.value.trim();
     const btn = e.target.querySelector("button");
-    if (!q) { input.focus(); show(`<div class="sug-empty">Tape un <strong>#tag</strong> (par exemple #2Y2L0UC0LL) ou un pseudo.</div>`); return; }
+    if (!q) { input.focus(); show(`<div class="sug-empty">Type a <strong>#tag</strong> (for example #2Y2L0UC0LL) or a player name.</div>`); return; }
     if (looksLikeTag(q)) { go(q); return; }
-    btn.disabled = true; btn.textContent = "Recherche…";
+    btn.disabled = true; btn.textContent = "Searching…";
     try {
       const r = await results(q);
       const exact = r.items.filter((p) => p.name.toLowerCase() === q.toLowerCase());
       if (exact.length === 1) go(exact[0].tag);
       else show(renderList(r, q));
     } catch (err) { show(`<div class="sug-empty">${esc(err.message)}</div>`); }
-    finally { btn.disabled = false; btn.textContent = "Rechercher"; }
+    finally { btn.disabled = false; btn.textContent = "Search"; }
   };
 }
 
@@ -151,53 +151,53 @@ function pageHome() {
   const recent = getRecent();
   app.innerHTML = `
     <section class="hero">
-      <div class="hero-kicker">Stats · Classements · Méta</div>
-      <h1>Domine l'arène avec <span class="grad-text">KD6-Brawl</span></h1>
-      <p>Entre un tag ou un pseudo pour voir le profil, les brawlers et les dernières parties d'un joueur.</p>
+      <div class="hero-kicker">Stats · Rankings · Meta</div>
+      <h1>Rule the arena with <span class="grad-text">KD6-Brawl</span></h1>
+      <p>Enter a tag or a player name to see a player's profile, brawlers and latest battles.</p>
       <div class="search-wrap">
         <form class="search" id="search">
           <span class="search-hash">🔍</span>
-          <input id="tag" placeholder="#TAG ou pseudo du joueur" autocomplete="off" />
-          <button class="btn">Rechercher</button>
+          <input id="tag" placeholder="#TAG or player name" autocomplete="off" />
+          <button class="btn">Search</button>
         </form>
         <div class="suggest" id="suggest" hidden></div>
       </div>
       ${recent.length ? `<div class="chips">${recent.map((r) => `<a class="chip" href="#/profil/${cleanTag(r.tag)}">${esc(r.name)}</a>`).join("")}</div>` : ""}
-      <p class="small muted" style="margin-top:18px">Avec le <strong>#tag</strong>, tous les comptes sont trouvables. Par pseudo, le site trouve les joueurs qu'il connaît : tous ceux à 45 000 trophées et plus qu'il a explorés, plus ceux déjà croisés.</p>
+      <p class="small muted" style="margin-top:18px">With the <strong>#tag</strong>, every account can be found. By name, the site only finds players it already knows: the 45,000+ trophy players it has explored, plus the ones it has already seen.</p>
       <p class="small" id="crawl-info" style="margin-top:6px"></p>
     </section>
-    <h2 class="section-title">⭐ Mon compte</h2>
+    <h2 class="section-title">⭐ My account</h2>
     <div id="my-card">${loading()}</div>
     `;
   setupSearch();
   if (!DEMO_MODE) api("/api/crawl").then((c) => {
     const el = document.getElementById("crawl-info");
     if (!el) return;
-    el.innerHTML = `🔎 <strong>${fmt(c.known45)}</strong> joueurs à ${fmt(c.minTrophies)}+ trophées connus (${fmt(c.known)} au total) · ` +
-      (c.running ? `<span class="wr-good">exploration en cours : pays ${c.country + 1}/${c.countries}</span>`
-        : c.lastFinished ? `dernière exploration complète ${ago(new Date(c.lastFinished))}` : `exploration bientôt lancée`);
+    el.innerHTML = `🔎 <strong>${fmt(c.known45)}</strong> known players with ${fmt(c.minTrophies)}+ trophies (${fmt(c.known)} in total) · ` +
+      (c.running ? `<span class="wr-good">exploring: country ${c.country + 1}/${c.countries}</span>`
+        : c.lastFinished ? `last full exploration ${ago(new Date(c.lastFinished))}` : `exploration starting soon`);
   }).catch(() => {});
   const MY_TAG = getMyTag();
   if (!MY_TAG) {
     document.getElementById("my-card").innerHTML = `<div class="card mine-hint"><img src="img/bookmark.png" alt="">
-      <span>Cherche ton compte avec ton <strong>tag</strong> ou ton <strong>pseudo</strong>, puis appuie sur le marque-page
-      <strong>« C'est mon compte »</strong> sur ton profil. Il s'ouvrira ensuite directement avec <strong>Mon profil</strong>.</span></div>`;
+      <span>Find your account with your <strong>tag</strong> or your <strong>name</strong>, then press the
+      <strong>"This is my account"</strong> bookmark on your profile. It will then open straight from <strong>My profile</strong>.</span></div>`;
     return;
   }
   api(`/api/player/${MY_TAG}`).then((p) => {
     document.getElementById("my-card").innerHTML = `
       <a class="card featured" href="#/profil/${MY_TAG}">
         <div class="featured-glow"></div>
-        ${img(iconImg(p.icon?.id), "icône", "avatar")}
+        ${img(iconImg(p.icon?.id), "icon", "avatar")}
         <div class="featured-info">
-          <div class="owner-badge">MON COMPTE</div>
+          <div class="owner-badge">MY ACCOUNT</div>
           <h3 style="color:${esc(nameColor(p))}">${esc(p.name)}</h3>
-          <div class="muted small">${esc(p.tag)} · Niveau ${p.expLevel}${p.club?.name ? ` · <img class="club-ico" src="img/club.webp" alt=""> ${esc(p.club.name)}` : ""}</div>
+          <div class="muted small">${esc(p.tag)} · Level ${p.expLevel}${p.club?.name ? ` · <img class="club-ico" src="img/club.webp" alt=""> ${esc(p.club.name)}` : ""}</div>
         </div>
         <div class="featured-trophies">
           <div class="big-num trophy">${fmt(p.trophies)}</div>
-          <div class="small muted">Record ${fmt(p.highestTrophies)}</div>
-          <span class="chip" style="margin-top:8px;display:inline-block">Voir le profil →</span>
+          <div class="small muted">Best ${fmt(p.highestTrophies)}</div>
+          <span class="chip" style="margin-top:8px;display:inline-block">View profile →</span>
         </div>
       </a>`;
   }).catch((e) => (document.getElementById("my-card").innerHTML = errorBox(e.message)));
@@ -208,11 +208,11 @@ async function pageRankings() {
   const s = rankState;
   if (!s.brawler && brawlerList[0]) s.brawler = String(brawlerList[0].id);
   app.innerHTML = `
-    <h1>Classements</h1>
-    <p class="muted">Top 200 des joueurs, clubs et brawlers — mondial ou par pays.</p>
+    <h1>Rankings</h1>
+    <p class="muted">Top 200 players, clubs and brawlers, global or by country.</p>
     <div class="toolbar">
       <div class="tabs" id="rtabs">
-        ${[["players", "Joueurs"], ["clubs", "Clubs"], ["brawlers", "Par brawler"]].map(([k, l]) =>
+        ${[["players", "Players"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
           `<button data-k="${k}" class="${s.type === k ? "active" : ""}">${l}</button>`).join("")}
       </div>
       <select id="country">${COUNTRIES.map(([c, l]) => `<option value="${c}" ${c === s.country ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -232,17 +232,17 @@ async function pageRankings() {
     const isClub = s.type === "clubs";
     document.getElementById("rtable").innerHTML = rows.length ? `
       <div class="table-wrap"><table>
-        <thead><tr><th>#</th><th>${isClub ? "Club" : "Joueur"}</th><th>${isClub ? "Membres" : "Club"}</th><th class="num">Trophées</th></tr></thead>
+        <thead><tr><th>#</th><th>${isClub ? "Club" : "Player"}</th><th>${isClub ? "Members" : "Club"}</th><th class="num">Trophies</th></tr></thead>
         <tbody>${rows.map((r) => `<tr>
           <td class="pos p${r.rank}">${r.rank}</td>
           <td><div class="player-cell">
-            ${isClub ? img(`${CDN}/club-badges/regular/${r.badgeId}.png`, "badge") : img(iconImg(r.icon?.id), "icône")}
+            ${isClub ? img(`${CDN}/club-badges/regular/${r.badgeId}.png`, "badge") : img(iconImg(r.icon?.id), "icon")}
             ${isClub ? `<span style="font-weight:600">${esc(r.name)}</span>` : `<a href="#/profil/${cleanTag(r.tag)}" style="color:#${(r.nameColor || "0xffffffff").slice(-6)}">${esc(r.name)}</a>`}
           </div></td>
           <td class="muted">${isClub ? `${r.memberCount}/30` : esc(r.club?.name || "—")}</td>
           <td class="num trophy">${fmt(r.trophies)}</td>
         </tr>`).join("")}</tbody>
-      </table></div>` : `<p class="muted">Aucune donnée pour ce classement.</p>`;
+      </table></div>` : `<p class="muted">No data for this ranking.</p>`;
   } catch (e) {
     document.getElementById("rtable").innerHTML = errorBox(e.message);
   }
@@ -284,9 +284,9 @@ function tierListHtml(tiers, title = "") {
     <div class="tl-row">
       <div class="tl-label" style="background:var(--t-${t.tier.toLowerCase()})">${t.tier}</div>
       <div class="tl-items">${t.members.map((b) => `
-        <div class="tl-item ${b.lowData ? "low" : ""}" title="${esc(cap(b.name))} — ${b.picks ? `${pct(b.winRate)} de victoires · ${fmt(b.picks)} parties` : "pas joué par les meilleurs joueurs"}${b.picks && b.lowData ? " (peu de données)" : ""}">
+        <div class="tl-item ${b.lowData ? "low" : ""}" title="${esc(cap(b.name))} — ${b.picks ? `${pct(b.winRate)} win rate · ${fmt(b.picks)} battles` : "not played by top players"}${b.picks && b.lowData ? " (little data)" : ""}">
           <img src="${portraitImg(b.name)}" alt="${esc(cap(b.name))}" loading="lazy" onerror="this.src='${brawlerImg(b.name)}'">
-          <span class="tl-wr">${b.picks ? Math.round(b.winRate * 100) + " %" : "?"}</span>
+          <span class="tl-wr">${b.picks ? Math.round(b.winRate * 100) + "%" : "?"}</span>
         </div>`).join("")}</div>
     </div>`).join("")}
   </div>`;
@@ -294,7 +294,7 @@ function tierListHtml(tiers, title = "") {
 
 const metaState = { mode: "all", sort: "score" };
 async function pageMeta() {
-  app.innerHTML = `<h1>Méta actuelle</h1><div id="meta">${loading("Analyse des parties des meilleurs joueurs… (peut prendre ~30 s la première fois)")}</div>`;
+  app.innerHTML = `<h1>Current meta</h1><div id="meta">${loading("Analyzing top players' battles… (can take ~30 s the first time)")}</div>`;
   let meta;
   try { meta = await api("/api/meta"); } catch (e) { document.getElementById("meta").innerHTML = errorBox(e.message); return; }
   const render = () => {
@@ -306,23 +306,23 @@ async function pageMeta() {
     rows.sort(sorters[s.sort]);
     const maxPick = Math.max(...rows.map((r) => r.pickRate), 0.0001);
     document.getElementById("meta").innerHTML = `
-      <p class="muted">Basé sur <strong>${fmt(meta.battles)}</strong> parties classées des <strong>${meta.sampledPlayers}</strong> meilleurs joueurs mondiaux · mis à jour ${ago(new Date(meta.updatedAt))}.</p>
+      <p class="muted">Based on <strong>${fmt(meta.battles)}</strong> ranked battles from the <strong>${meta.sampledPlayers}</strong> best players in the world · updated ${ago(new Date(meta.updatedAt))}.</p>
       <div class="toolbar">
         <select id="mmode">
-          <option value="all">Tous les modes</option>
+          <option value="all">All modes</option>
           ${Object.keys(meta.modes).sort().map((m) => `<option value="${m}" ${m === s.mode ? "selected" : ""}>${esc(modeName(m))}</option>`).join("")}
         </select>
       </div>
       <h2>Tier list</h2>
-      ${tierListHtml(tiers, `Tier list · ${s.mode === "all" ? "Tous les modes" : modeName(s.mode)}`)}
-      <p class="small muted" style="margin-top:8px">Passe la souris sur un brawler pour voir son nom et son taux de victoire. Les ${tiers.reduce((n, t) => n + t.members.length, 0)} brawlers sont tous classés : ceux qui sont peu joués (légèrement grisés) sont placés avec prudence, faute de données.</p>
-      <h2>Statistiques détaillées</h2>
+      ${tierListHtml(tiers, `Tier list · ${s.mode === "all" ? "All modes" : modeName(s.mode)}`)}
+      <p class="small muted" style="margin-top:8px">Hover a brawler to see its name and win rate. All ${tiers.reduce((n, t) => n + t.members.length, 0)} brawlers are ranked: rarely played ones (slightly greyed out) are placed carefully because of the lack of data.</p>
+      <h2>Detailed stats</h2>
       <div class="toolbar"><div class="tabs" id="msort">
-        ${[["score", "Score méta"], ["winRate", "Taux de victoire"], ["picks", "Popularité"]].map(([k, l]) =>
+        ${[["score", "Meta score"], ["winRate", "Win rate"], ["picks", "Popularity"]].map(([k, l]) =>
           `<button data-k="${k}" class="${s.sort === k ? "active" : ""}">${l}</button>`).join("")}
       </div></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Tier</th><th>Brawler</th><th class="num">Victoires</th><th>Popularité</th><th class="num">Parties</th></tr></thead>
+        <thead><tr><th>Tier</th><th>Brawler</th><th class="num">Win rate</th><th>Popularity</th><th class="num">Battles</th></tr></thead>
         <tbody>${rows.map((r) => `<tr>
           <td><strong style="color:var(--t-${r.tier.toLowerCase()})">${r.tier}</strong></td>
           <td><div class="player-cell">${img(brawlerImg(r.name), r.name)}<span style="font-weight:600">${esc(cap(r.name))}</span></div></td>
@@ -331,7 +331,7 @@ async function pageMeta() {
           <td class="num muted">${fmt(r.picks)}</td>
         </tr>`).join("")}</tbody>
       </table></div>
-      <p class="small muted">Score méta = taux de victoire lissé (pour éviter qu'un brawler peu joué soit surévalué) + petit bonus de popularité.</p>`;
+      <p class="small muted">Meta score = smoothed win rate (so a rarely played brawler isn't overrated) + a small popularity bonus.</p>`;
     document.getElementById("mmode").onchange = (e) => { s.mode = e.target.value; render(); };
     document.querySelectorAll("#msort button").forEach((b) => (b.onclick = () => { s.sort = b.dataset.k; render(); }));
   };
@@ -342,13 +342,13 @@ async function pageMeta() {
 function openMap(src, name) {
   const modal = document.createElement("div");
   modal.className = "modal map-modal";
-  modal.innerHTML = `<div class="map-view"><h3>${name}</h3><img src="${src}" alt=""><div class="small muted">Clique n'importe où pour fermer</div></div>`;
+  modal.innerHTML = `<div class="map-view"><h3>${name}</h3><img src="${src}" alt=""><div class="small muted">Click anywhere to close</div></div>`;
   modal.onclick = () => modal.remove();
   document.body.appendChild(modal);
 }
 
 async function pageEvents() {
-  app.innerHTML = `<h1>Événements en cours</h1><p class="muted">Rotation actuelle des modes et des cartes, avec les brawlers les plus forts pour chaque mode.</p><div id="ev">${loading()}</div>`;
+  app.innerHTML = `<h1>Current events</h1><p class="muted">Current mode and map rotation, with the strongest brawlers for each mode.</p><div id="ev">${loading()}</div>`;
   let events;
   try { events = await api("/api/events"); } catch (e) { document.getElementById("ev").innerHTML = errorBox(e.message); return; }
   const endOf = (e) => new Date(e.endTime.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/, "$1-$2-$3T$4:$5:$6"));
@@ -360,7 +360,7 @@ async function pageEvents() {
   // Les événements s'affichent tout de suite, les meilleurs choix arrivent quand la méta est prête
   document.getElementById("ev").innerHTML = `<div class="events">${events.map((e, i) => `
     <div class="card event">
-      <div class="ev-map" data-map="${CDN}/maps/regular/${e.event.id}.png" data-name="${esc(e.event.map || "")}" title="Clique pour voir la map en grand"
+      <div class="ev-map" data-map="${CDN}/maps/regular/${e.event.id}.png" data-name="${esc(e.event.map || "")}" title="Click to see the full map"
         style="--bg:url('${CDN}/maps/regular/${e.event.id}.png')">
         <img src="${CDN}/maps/regular/${e.event.id}.png" alt="${esc(e.event.map || "")}" loading="lazy" onerror="this.parentNode.classList.add('none')">
         <span class="ev-zoom">🔍</span>
@@ -368,17 +368,17 @@ async function pageEvents() {
       <div class="ev-body">
         <div class="mode">${esc(modeName(e.event.mode))}</div>
         <h3>${esc(e.event.map || "—")}</h3>
-        <div class="small muted">⏳ Se termine dans ${left(endOf(e))}</div>
-        <div class="ev-best" id="ev-best-${i}"><span class="muted small">Calcul des meilleurs choix…</span></div>
+        <div class="small muted">⏳ Ends in ${left(endOf(e))}</div>
+        <div class="ev-best" id="ev-best-${i}"><span class="muted small">Finding the best picks…</span></div>
         <div class="ev-next" id="ev-next-${i}"></div>
       </div>
     </div>`).join("")}</div>
-    <h2 style="margin-top:34px">Anciennes maps</h2>
-    <p class="muted small">Les maps passées récemment, retrouvées dans les parties enregistrées par le site.</p>
+    <h2 style="margin-top:34px">Past maps</h2>
+    <p class="muted small">Maps that were recently in rotation, found in the battles saved by the site.</p>
     <div id="ev-past">${loading()}</div>`;
   // Maps déjà vues : prochaines maps probables (par mode) + anciennes maps
   const mapThumb = (e) => `${CDN}/maps/regular/${e.id}.png`;
-  const agoTxt = (t) => { const h = Math.round((Date.now() - t) / 3600e3); return h < 1 ? "il y a moins d'1 h" : h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`; };
+  const agoTxt = (t) => { const h = Math.round((Date.now() - t) / 3600e3); return h < 1 ? "less than 1 h ago" : h < 48 ? `${h} h ago` : `${Math.round(h / 24)} d ago`; };
   api("/api/events/seen").then((seen) => {
     const active = new Set(events.map((e) => e.event.id));
     events.forEach((e, i) => {
@@ -386,17 +386,17 @@ async function pageEvents() {
       if (!el) return;
       // Les maps du même mode pas vues depuis le plus longtemps reviennent en général les premières
       const next = seen.filter((s) => s.mode === e.event.mode && !active.has(s.id)).sort((a, b) => a.last - b.last).slice(0, 3);
-      el.innerHTML = next.length ? `<div class="small muted">Prochaines maps :</div>
+      el.innerHTML = next.length ? `<div class="small muted">Next maps:</div>
         <div class="ev-next-list">${next.map((s) => `<div class="ev-mini" data-map="${mapThumb(s)}" data-name="${esc(s.map)}"><img src="${mapThumb(s)}" alt="" loading="lazy"><span>${esc(s.map)}</span></div>`).join("")}</div>` : "";
     });
     const past = seen.filter((s) => !active.has(s.id) && Date.now() - s.last < 3 * 86400e3).slice(0, 24);
     document.getElementById("ev-past").innerHTML = past.length ? `<div class="ev-past">${past.map((s) => `
       <div class="card ev-past-card ev-mini" data-map="${mapThumb(s)}" data-name="${esc(s.map)}">
         <div class="ev-past-img" style="--bg:url('${mapThumb(s)}')"><img src="${mapThumb(s)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div>
-        <div class="ev-body"><div class="mode">${esc(modeName(s.mode))}</div><h3>${esc(s.map)}</h3><div class="small muted">Vue ${agoTxt(s.last)}</div></div>
-      </div>`).join("")}</div>` : `<p class="muted">Pas encore de maps passées enregistrées. La liste se remplit toute seule avec le temps.</p>`;
+        <div class="ev-body"><div class="mode">${esc(modeName(s.mode))}</div><h3>${esc(s.map)}</h3><div class="small muted">Seen ${agoTxt(s.last)}</div></div>
+      </div>`).join("")}</div>` : `<p class="muted">No past maps saved yet. The list fills up by itself over time.</p>`;
     document.querySelectorAll(".ev-mini[data-map]").forEach((m) => (m.onclick = () => openMap(m.dataset.map, m.dataset.name)));
-  }).catch(() => (document.getElementById("ev-past").innerHTML = `<p class="muted">Anciennes maps indisponibles.</p>`));
+  }).catch(() => (document.getElementById("ev-past").innerHTML = `<p class="muted">Past maps unavailable.</p>`));
   // Clic sur une map = elle s'ouvre en grand
   document.querySelectorAll(".ev-map[data-map]").forEach((m) => (m.onclick = () => {
     if (!m.classList.contains("none")) openMap(m.dataset.map, m.dataset.name);
@@ -408,8 +408,8 @@ async function pageEvents() {
     const list = meta?.modes[e.event.mode];
     const best = list ? computeTiers(list).flatMap((t) => t.members).filter((b) => b.picks >= 5).slice(0, 5) : [];
     el.innerHTML = best.length
-      ? `<div class="small muted">Meilleurs choix :</div><div class="ev-picks">${best.map((b) => `<span title="${esc(cap(b.name))} — ${pct(b.winRate)} de victoires">${img(portraitImg(b.name), b.name)}</span>`).join("")}</div>`
-      : `<span class="muted small">Pas assez de parties classées pour ce mode.</span>`;
+      ? `<div class="small muted">Best picks:</div><div class="ev-picks">${best.map((b) => `<span title="${esc(cap(b.name))} — ${pct(b.winRate)} win rate">${img(portraitImg(b.name), b.name)}</span>`).join("")}</div>`
+      : `<span class="muted small">Not enough ranked battles for this mode.</span>`;
   });
 }
 

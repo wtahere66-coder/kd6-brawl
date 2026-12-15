@@ -430,16 +430,16 @@ http.createServer(async (req, res) => {
 
   // PUBLIC=on : site en ligne ouvert à tous (toujours en lecture seule), sans mot de passe
   if (remote && process.env.PUBLIC !== "on") {
-    if (!SITE_PASSWORD) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Accès extérieur désactivé (pas de mot de passe configuré)."); }
+    if (!SITE_PASSWORD) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Outside access disabled (no password set)."); }
     if (!passwordOk(req)) {
       res.writeHead(401, { "WWW-Authenticate": 'Basic realm="KD6-Brawl", charset="UTF-8"', "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("Mot de passe requis.");
+      return res.end("Password required.");
     }
   }
   // Lecture seule pour tous les visiteurs extérieurs : ils ne peuvent rien modifier
   if (remote && req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(403, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ error: "Lecture seule : seul le propriétaire du site peut modifier." }));
+    return res.end(JSON.stringify({ error: "Read only: only the site owner can make changes." }));
   }
 
   // Proxy d'images (pour pouvoir dessiner les images dans le générateur de carte)
@@ -457,7 +457,7 @@ http.createServer(async (req, res) => {
 
   if (p.startsWith("/api/")) {
     const send = (code, data) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(data)); };
-    if (!API_KEY && p !== "/api/status") return send(503, { error: "Aucune clé API configurée (BRAWL_API_KEY)." });
+    if (!API_KEY && p !== "/api/status") return send(503, { error: "No API key set (BRAWL_API_KEY)." });
     // Skins (l'API ne les donne pas : chiffres saisis à la main, stockés dans data/skins.json)
     const sm = p.match(/^\/api\/skins\/([^/]+)$/);
     if (sm) {
@@ -467,7 +467,7 @@ http.createServer(async (req, res) => {
         let raw = "";
         for await (const chunk of req) { raw += chunk; if (raw.length > 10000) break; }
         let data;
-        try { data = JSON.parse(raw); } catch { return send(400, { error: "Données invalides" }); }
+        try { data = JSON.parse(raw); } catch { return send(400, { error: "Invalid data" }); }
         const cleanData = {};
         for (const [k, v] of Object.entries(data || {})) {
           if (!/^[a-z]{2,12}$/.test(k) || !v || typeof v !== "object") continue;
@@ -503,7 +503,7 @@ http.createServer(async (req, res) => {
         catch (e) { return send(e.status || 500, { error: e.message }); }
       }
     }
-    return send(404, { error: "Route inconnue" });
+    return send(404, { error: "Unknown route" });
   }
 
   let file = path.normalize(path.join(PUBLIC_DIR, p === "/" ? "index.html" : p));

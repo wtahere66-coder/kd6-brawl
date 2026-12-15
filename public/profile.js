@@ -1,5 +1,5 @@
 // KD6-Brawl — page profil (onglets Profil / Parties / Tendances + image de profil)
-const RANK_FR = { BRONZE: "Bronze", SILVER: "Argent", GOLD: "Or", DIAMOND: "Diamant", MYTHIC: "Mythique", LEGENDARY: "Légendaire", MASTERS: "Masters", MASTER: "Masters", PRO: "Pro" };
+const RANK_FR = { BRONZE: "Bronze", SILVER: "Silver", GOLD: "Gold", DIAMOND: "Diamond", MYTHIC: "Mythic", LEGENDARY: "Legendary", MASTERS: "Masters", MASTER: "Masters", PRO: "Pro" };
 const rankFr = (n) => (n ? n.split(" ").map((w) => RANK_FR[w] || w).join(" ") : "—");
 const fameFr = (n) => (n ? cap(n.replace(/\bFAME\b/, "").replace(/\s+/g, " ").trim()) : "—");
 const profCache = {};
@@ -17,10 +17,10 @@ const prestigeBadge = (lvl, cls = "prestige-ico") =>
 const prestigeNum = (lvl, cls = "") =>
   `<span class="pbadge ${cls}" title="Prestige ${lvl}"><img src="img/prestige-${Math.min(3, Math.max(1, lvl))}.png" alt=""><b>${lvl}</b></span>`;
 // Logo de rang d'un brawler sans prestige : 1 bois, 2 bronze, 3 argent, 4 or
-const BRAWLER_RANK_NAMES = ["", "Bois", "Bronze", "Argent", "Or"];
+const BRAWLER_RANK_NAMES = ["", "Wood", "Bronze", "Silver", "Gold"];
 const rankBadge = (rank, cls = "") => {
   const r = Math.min(4, Math.max(1, rank || 1));
-  return `<span class="pbadge rbadge ${cls}" title="Rang ${BRAWLER_RANK_NAMES[r]}"><img src="img/rank-${r}.png" alt="Rang ${BRAWLER_RANK_NAMES[r]}"></span>`;
+  return `<span class="pbadge rbadge ${cls}" title="${BRAWLER_RANK_NAMES[r]} rank"><img src="img/rank-${r}.png" alt="${BRAWLER_RANK_NAMES[r]} rank"></span>`;
 };
 // Prestige si le brawler en a un, sinon son logo de rang
 const brawlerBadge = (b, cls = "") => (b.prestigeLevel ? prestigeNum(b.prestigeLevel, cls) : rankBadge(b.rank, cls));
@@ -50,17 +50,17 @@ function brawlerRow(b) {
       <div class="brow-main">
         <div class="brow-name">${esc(cap(b.name))}${b.currentWinStreak ? ` <span class="pill-ic">${IC.streak}${b.currentWinStreak}</span>` : ""}</div>
         <div class="brow-icons">
-          <span class="ic pw" title="Puissance ${b.power}">${b.power === 11 ? IC.power11 : IC.power + b.power}</span>
+          <span class="ic pw" title="Power ${b.power}">${b.power === 11 ? IC.power11 : IC.power + b.power}</span>
           <span class="ic ${n(b.hyperCharges) ? "" : "off"}" title="Hypercharge${bf.hyperCharge ? " + buffie" : ""}">${buffIc("hyper", bf.hyperCharge)}</span>
           <span class="ic ${n(b.gadgets) ? "" : "off"}" title="Gadgets${bf.gadget ? " + buffie" : ""}">${buffIc("gadget", bf.gadget)}${n(b.gadgets)}</span>
-          <span class="ic ${n(b.starPowers) ? "" : "off"}" title="Pouvoirs stars${bf.starPower ? " + buffie" : ""}">${buffIc("star", bf.starPower)}${n(b.starPowers)}</span>
+          <span class="ic ${n(b.starPowers) ? "" : "off"}" title="Star Powers${bf.starPower ? " + buffie" : ""}">${buffIc("star", bf.starPower)}${n(b.starPowers)}</span>
           <span class="ic ${n(b.gears) ? "" : "off"}" title="Gears">${IC.gear}${n(b.gears)}</span>
         </div>
       </div>
       ${brawlerBadge(b)}
       <div class="brow-tro">
-        <div title="Record">${IC.highest}${fmt(b.highestTrophies)}</div>
-        <div title="Trophées actuels"><span class="trophy">${fmt(b.trophies)}</span></div>
+        <div title="Highest">${IC.highest}${fmt(b.highestTrophies)}</div>
+        <div title="Current trophies"><span class="trophy">${fmt(b.trophies)}</span></div>
       </div>
       <span class="brow-chev">▾</span>
     </summary>
@@ -77,7 +77,7 @@ function brawlerDetailHtml(b, playerTag) {
     const on = has(owned, g.id);
     return `<div class="bd-item ${on ? "" : "off"}">
       <img src="${CDN}/${url}/${g.id}.png" alt="" onerror="this.src='img/ic/${kind === "gadget" ? "gadget.png" : "starpower.png"}';this.onerror=null">
-      <span>${esc(cap(g.name))}</span>${on && buff ? `<img class="gi buffed" src="img/ic/${kind === "gadget" ? "gadget-buffie.png" : "starpower-buffie.png"}" alt="" title="Buffie débloqué">` : ""}
+      <span>${esc(cap(g.name))}</span>${on && buff ? `<img class="gi buffed" src="img/ic/${kind === "gadget" ? "gadget-buffie.png" : "starpower-buffie.png"}" alt="" title="Buffie unlocked">` : ""}
     </div>`;
   }).join("") || `<div class="muted small">—</div>`;
   const hc = (ref.hyperCharges || [])[0];
@@ -86,26 +86,26 @@ function brawlerDetailHtml(b, playerTag) {
     <div class="bd-grid">
       <div class="bd-left">
         <div class="bd-actions">
-          <a class="bd-btn" href="#/brawlers" data-bp="${esc(b.name)}">📘 Fiche du brawler</a>
-          <a class="bd-btn" href="#/profil/${cleanTag(playerTag)}/parties" data-bl="${esc(b.name)}">${IC.v3} Ses parties</a>
+          <a class="bd-btn" href="#/brawlers" data-bp="${esc(b.name)}">📘 Brawler info</a>
+          <a class="bd-btn" href="#/profil/${cleanTag(playerTag)}/parties" data-bl="${esc(b.name)}">${IC.v3} Their battles</a>
         </div>
         <div class="bd-skin">
           <img src="${b.skin?.id ? `img/skins/${b.skin.id}.png` : modelImg(b.id)}" alt="${esc(cap(b.name))}"
             data-fallbacks="${modelImg(b.id)}|${brawlerImg(b.id)}" onerror="skinFallback(this)">
         </div>
         <div class="bd-skin-name">${b.skin?.name ? esc(cap(b.skin.name)) : esc(cap(b.name))}</div>
-        ${b.skin?.id ? `<div class="bd-skin-note small muted" hidden>Image de ce skin pas encore ajoutée (fichier img/skins/${b.skin.id}.png)</div>` : ""}
+        ${b.skin?.id ? `<div class="bd-skin-note small muted" hidden>Image for this skin not added yet (file img/skins/${b.skin.id}.png)</div>` : ""}
       </div>
       <div class="bd-right">
         <div class="bd-box hc ${has(b.hyperCharges, hc?.id) ? "" : "off"}">
-          ${hc ? `<div class="bd-item">${buffIc("hyper", bf.hyperCharge)}<span>${esc(cap(hc.name))}</span></div>` : `<div class="muted small">Pas d'hypercharge</div>`}
+          ${hc ? `<div class="bd-item">${buffIc("hyper", bf.hyperCharge)}<span>${esc(cap(hc.name))}</span></div>` : `<div class="muted small">No hypercharge</div>`}
         </div>
         <div class="bd-box g">${itemList(ref.gadgets, b.gadgets, "gadgets/borderless", "gadget", bf.gadget)}</div>
         <div class="bd-box sp">${itemList(ref.starPowers, b.starPowers, "star-powers/borderless", "star", bf.starPower)}</div>
         <div class="bd-box ge"><div class="bd-gears">${gears.map((g) => {
           const on = has(b.gears, g.id);
-          return `<span class="bd-gear ${on ? "on" : ""}" title="${esc(cap(g.name))}${on ? "" : " (pas débloqué)"}"><img src="${CDN}/gears/regular/${g.id}.png" alt="" onerror="this.style.visibility='hidden'"></span>`;
-        }).join("") || `<div class="muted small">Aucun gear</div>`}</div></div>
+          return `<span class="bd-gear ${on ? "on" : ""}" title="${esc(cap(g.name))}${on ? "" : " (not unlocked)"}"><img src="${CDN}/gears/regular/${g.id}.png" alt="" onerror="this.style.visibility='hidden'"></span>`;
+        }).join("") || `<div class="muted small">No gears</div>`}</div></div>
       </div>
     </div>`;
 }
@@ -130,10 +130,10 @@ function fillExtraStats(p, items) {
   api(`/api/region/${cleanTag(p.tag)}`).then((r) => {
     if (r.cc) {
       let name = r.cc;
-      try { name = new Intl.DisplayNames(["fr"], { type: "region" }).of(r.cc); } catch {}
+      try { name = new Intl.DisplayNames(["en"], { type: "region" }).of(r.cc); } catch {}
       const flag = r.cc.replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
       set("region", `${flag} ${esc(name)}`);
-    } else set("region", `<span class="muted small">${r.crawling ? `recherche en cours (pays ${r.country + 1}/${r.countries})` : "inconnu"}</span>`);
+    } else set("region", `<span class="muted small">${r.crawling ? `searching (country ${r.country + 1}/${r.countries})` : "unknown"}</span>`);
   }).catch(() => set("region", "—"));
 }
 
@@ -160,7 +160,7 @@ function openBrawlerSheet(p, id) {
   m.className = "modal";
   m.innerHTML = `<div class="modal-box brow-d prest-${pl}" style="width:min(760px,100%)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0">${esc(cap(b.name))}</h3><button class="btn btn-ghost" id="bs-close">Fermer</button></div>
+      <h3 style="margin:0">${esc(cap(b.name))}</h3><button class="btn btn-ghost" id="bs-close">Close</button></div>
     <div class="bd" style="border-radius:14px;border-top:2px solid var(--pc)">${brawlerDetailHtml(b, p.tag)}</div></div>`;
   document.body.appendChild(m);
   const close = () => m.remove();
@@ -222,10 +222,10 @@ async function loadPlayer(tag) {
 }
 
 async function pageProfile(tag, tab) {
-  if (!profCache[tag]) app.innerHTML = loading("Recherche du joueur…");
+  if (!profCache[tag]) app.innerHTML = loading("Looking up player…");
   let p;
   try { p = await loadPlayer(tag); } catch (e) {
-    app.innerHTML = errorBox(e.message) + `<p style="text-align:center"><a class="chip" href="#/">← Nouvelle recherche</a></p>`;
+    app.innerHTML = errorBox(e.message) + `<p style="text-align:center"><a class="chip" href="#/">← New search</a></p>`;
     return;
   }
   addRecent(p);
@@ -234,31 +234,31 @@ async function pageProfile(tag, tab) {
   app.innerHTML = `
     <div class="card profile-card">
       <div class="profile-head">
-        ${img(iconImg(p.icon?.id), "icône", "avatar")}
+        ${img(iconImg(p.icon?.id), "icon", "avatar")}
         <div style="flex:1;min-width:200px">
-          ${isMe ? `<div class="owner-badge">MON COMPTE</div>` : ""}
+          ${isMe ? `<div class="owner-badge">MY ACCOUNT</div>` : ""}
           <h1 style="color:${esc(nameColor(p))}">${esc(p.name)}</h1>
-          <div class="tag">${esc(p.tag)} · Niveau ${p.expLevel}</div>
-          ${p.club?.name ? `<div class="small club-line"><img class="club-ico" src="img/club.webp" alt=""> Club : <strong>${esc(p.club.name)}</strong> <span class="muted">${esc(p.club.tag)}</span></div>` : `<div class="small muted">Pas de club</div>`}
+          <div class="tag">${esc(p.tag)} · Level ${p.expLevel}</div>
+          ${p.club?.name ? `<div class="small club-line"><img class="club-ico" src="img/club.webp" alt=""> Club: <strong>${esc(p.club.name)}</strong> <span class="muted">${esc(p.club.tag)}</span></div>` : `<div class="small muted">No club</div>`}
           <div class="head-badges">
-            ${p.rankedRank ? `<span class="hb" title="Rang classé actuel"><img src="${rankedIcon(p.rankedRank)}" alt="">${esc(rankFr(p.rankedRankName))}</span>` : ""}
-            ${p.fameTierName ? `<span class="hb" title="Rang de Fame">${fameIcon(p.fameTierName)}${esc(fameName(p.fameTierName))}</span>` : ""}
+            ${p.rankedRank ? `<span class="hb" title="Current ranked rank"><img src="${rankedIcon(p.rankedRank)}" alt="">${esc(rankFr(p.rankedRankName))}</span>` : ""}
+            ${p.fameTierName ? `<span class="hb" title="Fame rank">${fameIcon(p.fameTierName)}${esc(fameName(p.fameTierName))}</span>` : ""}
             <span class="hb" title="Prestige total"><img src="img/prestige-total.png" alt="">${fmt(p.totalPrestigeLevel)}</span>
           </div>
         </div>
         <div class="head-side">
           <div class="big-num trophy" style="color:var(--accent);font-size:2rem">${fmt(p.trophies)}</div>
           <div style="display:flex;gap:8px;align-items:center">
-            <button class="btn btn-ghost mine-btn ${isMe ? "on" : ""}" id="minebtn" title="${isMe ? "Ce compte est enregistré comme le tien" : "Enregistrer ce compte comme le tien : il s'ouvrira avec Mon profil"}">
-              <img src="img/bookmark.png" alt="">${isMe ? "Mon compte ✓" : "C'est mon compte"}</button>
-            <button class="btn btn-violet" id="mkcard">📸 Créer une image</button>
+            <button class="btn btn-ghost mine-btn ${isMe ? "on" : ""}" id="minebtn" title="${isMe ? "This account is saved as yours" : "Save this account as yours: it will open from My profile"}">
+              <img src="img/bookmark.png" alt="">${isMe ? "My account ✓" : "This is my account"}</button>
+            <button class="btn btn-violet" id="mkcard">📸 Create an image</button>
           </div>
         </div>
       </div>
       <nav class="ptabs">
-        <a href="${base}" class="${tab === "profil" ? "active" : ""}">Profil</a>
-        <a href="${base}/parties" class="${tab === "parties" ? "active" : ""}">Parties</a>
-        <a href="${base}/tendances" class="${tab === "tendances" ? "active" : ""}">Tendances</a>
+        <a href="${base}" class="${tab === "profil" ? "active" : ""}">Profile</a>
+        <a href="${base}/parties" class="${tab === "parties" ? "active" : ""}">Battles</a>
+        <a href="${base}/tendances" class="${tab === "tendances" ? "active" : ""}">Trends</a>
       </nav>
     </div>
     <div id="tab-body"></div>`;
@@ -326,7 +326,7 @@ function equippedSkinsHtml(p) {
 
 // ---------- Activité sur 28 jours + meilleurs horaires ----------
 function activityHtml(items, tag) {
-  if (!items.length) return `<p class="muted">Aucune partie enregistrée.</p>`;
+  if (!items.length) return `<p class="muted">No battles saved.</p>`;
   const day = (d) => d.toISOString().slice(0, 10);
   const counts = {}, hours = Array.from({ length: 12 }, () => ({ w: 0, n: 0 }));
   for (const b of items) {
@@ -344,18 +344,18 @@ function activityHtml(items, tag) {
   const peak = Math.max(...days.map((d) => counts[day(d)] || 0));
   const best = hours.map((h, i) => ({ ...h, i })).filter((h) => h.n >= 5).sort((a, b) => b.w / b.n - a.w / a.n).slice(0, 3);
   const pad = (n) => String(n).padStart(2, "0");
-  return `<div class="cal-head small muted">${["L", "M", "M", "J", "V", "S", "D"].map((x) => `<span>${x}</span>`).join("")}</div>
+  return `<div class="cal-head small muted">${["M", "T", "W", "T", "F", "S", "S"].map((x) => `<span>${x}</span>`).join("")}</div>
     <div class="cal">${Array.from({ length: (days[0].getDay() + 6) % 7 }, () => `<span class="cal-d empty"></span>`).join("")}${days.map((d) => {
       const n = counts[day(d)] || 0;
-      return `<span class="cal-d" style="--a:${n ? 0.2 + 0.8 * (n / max) : 0}" title="${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} : ${n} partie${n > 1 ? "s" : ""}">${d.getDate()}</span>`;
+      return `<span class="cal-d" style="--a:${n ? 0.2 + 0.8 * (n / max) : 0}" title="${d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })}: ${n} battle${n > 1 ? "s" : ""}">${d.getDate()}</span>`;
     }).join("")}</div>
     <div class="kv" style="margin-top:12px">
-      <div class="kv-row"><span>Jours actifs</span><strong>${active} / 28</strong></div>
-      <div class="kv-row"><span>Record en un jour</span><strong>${peak} parties</strong></div>
+      <div class="kv-row"><span>Active days</span><strong>${active} / 28</strong></div>
+      <div class="kv-row"><span>Most in one day</span><strong>${peak} battles</strong></div>
     </div>
-    ${best.length ? `<div class="small muted" style="margin:12px 0 6px">Tes meilleurs horaires :</div>
+    ${best.length ? `<div class="small muted" style="margin:12px 0 6px">Your best hours:</div>
       ${best.map((h, k) => `<div class="kv-row"><span>#${k + 1} · ${pad(h.i * 2)}h – ${pad((h.i * 2 + 2) % 24)}h</span><strong class="${h.w / h.n >= 0.55 ? "wr-good" : ""}">${pct(h.w / h.n)}</strong></div>`).join("")}` : ""}
-    <div class="small muted" style="margin-top:10px">Basé sur les ${items.length} parties enregistrées par le site.</div>`;
+    <div class="small muted" style="margin-top:10px">Based on the ${items.length} battles saved by the site.</div>`;
 }
 
 // ---------- Coéquipiers les plus fréquents et adversaires recroisés ----------
@@ -378,9 +378,9 @@ function matesHtml(items, tag) {
   }
   const list = (map, min) => Object.values(map).filter((m) => m.n >= min).sort((a, b) => b.n - a.n).slice(0, 5);
   const rows = (arr, empty) => arr.length ? arr.map((m, i) => `<div class="kv-row"><span>#${i + 1} <a href="#/profil/${cleanTag(m.tag)}">${esc(m.name)}</a> <span class="muted small">${m.n}×</span></span>
-    <strong><span class="wr-good">${m.w} V</span> · <span class="wr-bad">${m.l} D</span></strong></div>`).join("") : `<p class="muted small">${empty}</p>`;
-  return `<h3 style="margin:0 0 8px">Coéquipiers</h3>${rows(list(mates, 2), "Pas encore de coéquipier régulier.")}
-    <h3 style="margin:16px 0 8px">Rivaux</h3>${rows(list(rivals, 2), "Aucun adversaire croisé plusieurs fois.")}`;
+    <strong><span class="wr-good">${m.w} W</span> · <span class="wr-bad">${m.l} L</span></strong></div>`).join("") : `<p class="muted small">${empty}</p>`;
+  return `<h3 style="margin:0 0 8px">Teammates</h3>${rows(list(mates, 2), "No regular teammate yet.")}
+    <h3 style="margin:16px 0 8px">Rivals</h3>${rows(list(rivals, 2), "No opponent met more than once.")}`;
 }
 
 // ---------- Records : niveau d'après les points (seuils du wiki ; 11 et 12 pas encore atteignables) ----------
@@ -471,40 +471,40 @@ function overviewHtml(p) {
   return `<div class="ov card">
     <div class="ov-top">
       <div class="ov-pair">
-        ${big("img/ic/trophy.png", "Trophées actuels", fmt(p.trophies))}
-        ${big("img/ic/highest.png", "Record", fmt(p.highestTrophies))}
+        ${big("img/ic/trophy.png", "Current trophies", fmt(p.trophies))}
+        ${big("img/ic/highest.png", "Highest", fmt(p.highestTrophies))}
       </div>
       <div class="ov-pair">
-        ${p.rankedRank ? big(rankedIcon(p.rankedRank), `Classé · ${esc(rankFr(p.rankedRankName))}`, fmt(p.rankedElo)) : ""}
-        ${p.highestAllTimeRankedRank ? big(rankedIcon(p.highestAllTimeRankedRank), `Meilleur · ${esc(rankFr(p.highestAllTimeRankedRankName))}`, fmt(p.highestAllTimeRankedElo)) : ""}
+        ${p.rankedRank ? big(rankedIcon(p.rankedRank), `Ranked · ${esc(rankFr(p.rankedRankName))}`, fmt(p.rankedElo)) : ""}
+        ${p.highestAllTimeRankedRank ? big(rankedIcon(p.highestAllTimeRankedRank), `Best · ${esc(rankFr(p.highestAllTimeRankedRankName))}`, fmt(p.highestAllTimeRankedElo)) : ""}
       </div>
     </div>
     <div class="ov-cols">
-      <div><div class="ov-title">Stats de base</div>
-        ${row(ic("img/prestige-total.png"), "Prestige total", fmt(p.totalPrestigeLevel))}
-        ${row(ic("img/ic/prestige-trophy.webp"), "Trophées de prestige", fmt(sum((b) => Math.max(0, b.trophies - 1000))))}
-        ${row(IC.xp, "Niveau d'XP", p.expLevel)}
-        ${row(best ? img(emojiImg(best.id), best.name, "gi") : IC.streak, "Plus longue série", best ? best.maxWinStreak : "—")}
-        ${row(IC.v3, "Victoires 3c3", fmt(p["3vs3Victories"]))}
-        ${row(IC.solo, "Victoires solo", fmt(p.soloVictories))}
-        ${row(IC.duo, "Victoires duo", fmt(p.duoVictories))}
+      <div><div class="ov-title">Basic stats</div>
+        ${row(ic("img/prestige-total.png"), "Total prestige", fmt(p.totalPrestigeLevel))}
+        ${row(ic("img/ic/prestige-trophy.webp"), "Prestige trophies", fmt(sum((b) => Math.max(0, b.trophies - 1000))))}
+        ${row(IC.xp, "XP level", p.expLevel)}
+        ${row(best ? img(emojiImg(best.id), best.name, "gi") : IC.streak, "Longest win streak", best ? best.maxWinStreak : "—")}
+        ${row(IC.v3, "3v3 wins", fmt(p["3vs3Victories"]))}
+        ${row(IC.solo, "Solo wins", fmt(p.soloVictories))}
+        ${row(IC.duo, "Duo wins", fmt(p.duoVictories))}
       </div>
       <div><div class="ov-title">Progression</div>
         ${prog(ic("img/ic/unlock.png"), "Brawlers", bs.length, all, "#9ca3af")}
-        ${prog(IC.power11, "Puissance 11", bs.filter((b) => b.power === 11).length, all, "#e64aa8")}
+        ${prog(IC.power11, "Power 11", bs.filter((b) => b.power === 11).length, all, "#e64aa8")}
         ${prog(IC.gadget, "Gadgets", sum((b) => b.gadgets?.length || 0), tot("gadgets"), "#34d058")}
-        ${prog(IC.star, "Pouvoirs stars", sum((b) => b.starPowers?.length || 0), tot("starPowers"), "#f5c518")}
+        ${prog(IC.star, "Star Powers", sum((b) => b.starPowers?.length || 0), tot("starPowers"), "#f5c518")}
         ${prog(IC.gear, "Gears", sum((b) => b.gears?.length || 0), tot("gears"), "#38bdf8")}
         ${prog(IC.hyper, "Hypercharges", sum((b) => b.hyperCharges?.length || 0), tot("hyperCharges"), "#c084fc")}
         ${prog(IC.buffie, "Buffies", sum((b) => Object.values(b.buffies || {}).filter(Boolean).length), BUFFIES_TOTAL, "#fb7185")}
       </div>
-      <div><div class="ov-title">Fame et prestige</div>
-        ${row(fameIcon(p.fameTierName), "Rang de Fame", esc(fameName(p.fameTierName)))}
-        ${row(IC.credits, "Crédits de Fame", fmt(p.fame))}
-        ${row(IC.power, "Puissance moyenne", (sum((b) => b.power) / Math.max(1, bs.length)).toFixed(2))}
-        ${row(prestigeBadge(3), "Brawlers prestige 3", fmt(bs.filter((b) => b.prestigeLevel >= 3).length))}
-        ${row(prestigeBadge(2), "Brawlers prestige 2", fmt(bs.filter((b) => b.prestigeLevel === 2).length))}
-        ${row(prestigeBadge(1), "Brawlers prestige 1", fmt(bs.filter((b) => b.prestigeLevel === 1).length))}
+      <div><div class="ov-title">Fame and prestige</div>
+        ${row(fameIcon(p.fameTierName), "Fame rank", esc(fameName(p.fameTierName)))}
+        ${row(IC.credits, "Fame credits", fmt(p.fame))}
+        ${row(IC.power, "Average power", (sum((b) => b.power) / Math.max(1, bs.length)).toFixed(2))}
+        ${row(prestigeBadge(3), "Prestige 3 brawlers", fmt(bs.filter((b) => b.prestigeLevel >= 3).length))}
+        ${row(prestigeBadge(2), "Prestige 2 brawlers", fmt(bs.filter((b) => b.prestigeLevel === 2).length))}
+        ${row(prestigeBadge(1), "Prestige 1 brawlers", fmt(bs.filter((b) => b.prestigeLevel === 1).length))}
       </div>
     </div>
   </div>`;
@@ -514,7 +514,7 @@ function overviewHtml(p) {
 function brawlerTile(b, own) {
   const pl = Math.min(3, own?.prestigeLevel || 0);
   const cls = !own ? "t-locked" : pl ? `t-p${pl}` : `t-r${Math.min(4, Math.max(1, own.rank || 1))}`;
-  return `<div class="btile ${cls}" ${own ? `data-id="${b.id}"` : ""} title="${esc(cap(b.name))}${own ? ` · ${fmt(own.trophies)} trophées` : " · pas débloqué"}">
+  return `<div class="btile ${cls}" ${own ? `data-id="${b.id}"` : ""} title="${esc(cap(b.name))}${own ? ` · ${fmt(own.trophies)} trophies` : " · not unlocked"}">
     <img class="bt-img" src="${portraitImg(b.id)}" alt="" loading="lazy" onerror="this.src='${brawlerImg(b.id)}'">
     <span class="bt-badge">${!own ? `<img src="img/ic/unlock.png" alt="">` : brawlerBadge(own)}</span>
   </div>`;
@@ -540,46 +540,46 @@ function tabProfile(p, body) {
     <div id="score-card">${scoreHtml(p, null)}</div>
     <div class="sec-grid">
       <div class="sec-col">
-      ${sec("Stats de base", kv([
-        [`${IC.trophy} Trophées`, fmt(p.trophies)],
-        [`<img class="gi" src="img/ic/prestige-trophy.webp" alt=""> Trophées de prestige`, fmt(sum((b) => Math.max(0, b.trophies - 1000)))],
-        [`<img class="prestige-ico" src="img/prestige-total.png" alt=""> Prestige total`, fmt(p.totalPrestigeLevel)],
-        [`${prestigeBadge(1)} Brawlers Prestige 1`, fmt(prest(1))],
-        [`${prestigeBadge(2)} Brawlers Prestige 2`, fmt(prest(2))],
-        [`${prestigeBadge(3)} Brawlers Prestige 3`, fmt(prest(3))],
-        [`${fameIcon(p.fameTierName)} Rang de Fame`, esc(fameName(p.fameTierName))],
-        [`${IC.credits} Crédits de Fame`, fmt(p.fame)],
-        [`${IC.xp} Niveau d'XP`,`${p.expLevel}`],
-        [`${IC.lastplayed} Dernière partie`, `<span id="last-played" class="muted">…</span>`],
-        [`${IC.streak} Plus longue série`, best ? `<span class="streak-val" title="${esc(cap(best.name))}">${img(emojiImg(best.id), best.name, "streak-head")}${best.maxWinStreak}</span>` : "—"],      ]))}
+      ${sec("Basic stats", kv([
+        [`${IC.trophy} Trophies`, fmt(p.trophies)],
+        [`<img class="gi" src="img/ic/prestige-trophy.webp" alt=""> Prestige trophies`, fmt(sum((b) => Math.max(0, b.trophies - 1000)))],
+        [`<img class="prestige-ico" src="img/prestige-total.png" alt=""> Total prestige`, fmt(p.totalPrestigeLevel)],
+        [`${prestigeBadge(1)} Prestige 1 brawlers`, fmt(prest(1))],
+        [`${prestigeBadge(2)} Prestige 2 brawlers`, fmt(prest(2))],
+        [`${prestigeBadge(3)} Prestige 3 brawlers`, fmt(prest(3))],
+        [`${fameIcon(p.fameTierName)} Fame rank`, esc(fameName(p.fameTierName))],
+        [`${IC.credits} Fame credits`, fmt(p.fame)],
+        [`${IC.xp} XP level`,`${p.expLevel}`],
+        [`${IC.lastplayed} Last battle`, `<span id="last-played" class="muted">…</span>`],
+        [`${IC.streak} Longest win streak`, best ? `<span class="streak-val" title="${esc(cap(best.name))}">${img(emojiImg(best.id), best.name, "streak-head")}${best.maxWinStreak}</span>` : "—"],      ]))}
       </div>
       <div class="sec-col">
-      ${sec("Progression des brawlers", kv([
-        ["Brawlers débloqués", of(bs.length, total)],
-        [`${IC.power} Puissance moyenne`, avgPower.toFixed(2)],
-        [`${IC.power11} Brawlers puissance 11`, fmt(bs.filter((b) => b.power === 11).length)],
+      ${sec("Brawler progress", kv([
+        ["Brawlers unlocked", of(bs.length, total)],
+        [`${IC.power} Average power`, avgPower.toFixed(2)],
+        [`${IC.power11} Power 11 brawlers`, fmt(bs.filter((b) => b.power === 11).length)],
         [`${IC.gadget} Gadgets`, of(sum((b) => b.gadgets?.length || 0), totalGadgets)],
-        [`${IC.star} Pouvoirs stars`, of(sum((b) => b.starPowers?.length || 0), totalSP)],
+        [`${IC.star} Star Powers`, of(sum((b) => b.starPowers?.length || 0), totalSP)],
         [`${IC.gear} Gears`, of(sum((b) => b.gears?.length || 0), totalGears)],
         [`${IC.hyper} Hypercharges`, of(sum((b) => b.hyperCharges?.length || 0), totalHC)],
         [`${IC.buffie} Buffies`, of(buffies, BUFFIES_TOTAL)],
-        [`<img class="gi" src="img/ic/unlock.png" alt=""> Brawlers à débloquer`, fmt(Math.max(0, total - bs.length))],
-        [`${IC.power11} Pas encore puissance 11`, fmt(bs.filter((b) => b.power < 11).length)],
-        [`${IC.solo} Brawler le plus joué`, `<span id="most-played" class="muted">…</span>`],      ]))}
+        [`<img class="gi" src="img/ic/unlock.png" alt=""> Brawlers to unlock`, fmt(Math.max(0, total - bs.length))],
+        [`${IC.power11} Not power 11 yet`, fmt(bs.filter((b) => b.power < 11).length)],
+        [`${IC.solo} Most played brawler`, `<span id="most-played" class="muted">…</span>`],      ]))}
       </div>
     </div>
 
     <div class="sec-grid">
-      ${sec("Par rareté", rarityHtml(p))}
-      ${sec(`${IC.power} Par niveau de puissance`, powerHtml(p))}
+      ${sec("By rarity", rarityHtml(p))}
+      ${sec(`${IC.power} By power level`, powerHtml(p))}
     </div>
-    ${sec(`${IC.trophy} Paliers de trophées`, milestonesHtml(p))}
+    ${sec(`${IC.trophy} Trophy milestones`, milestonesHtml(p))}
 
-    ${sec(`${IC.ranked} Classé`, `
+    ${sec(`${IC.ranked} Ranked`, `
       <div class="stats" style="margin-top:0">
-        ${[["Rang actuel", p.rankedRank, p.rankedRankName, p.rankedElo, ""],
-          ["Meilleur cette saison", p.highestSeasonRankedRank, p.highestSeasonRankedRankName, p.highestSeasonRankedElo, ""],
-          ["Meilleur de tous les temps", p.highestAllTimeRankedRank, p.highestAllTimeRankedRankName, p.highestAllTimeRankedElo, "gold"]]
+        ${[["Current rank", p.rankedRank, p.rankedRankName, p.rankedElo, ""],
+          ["Best this season", p.highestSeasonRankedRank, p.highestSeasonRankedRankName, p.highestSeasonRankedElo, ""],
+          ["Best of all time", p.highestAllTimeRankedRank, p.highestAllTimeRankedRankName, p.highestAllTimeRankedElo, "gold"]]
           .map(([label, rank, name, elo, cls]) => `
           <div class="stat ranked ${cls}">
             ${rank ? `<img class="rank-ico" src="${rankedIcon(rank)}" alt="" onerror="this.remove()">` : ""}
@@ -587,41 +587,41 @@ function tabProfile(p, body) {
           </div>`).join("")}
       </div>`)}
 
-    ${sec("Victoires", `
+    ${sec("Wins", `
       <div class="stats" style="margin-top:0">
-        <div class="stat"><div class="label">${IC.v3} 3 contre 3</div><div class="big-num">${fmt(p["3vs3Victories"])}</div></div>
-        <div class="stat"><div class="label">${IC.solo} Survivant solo</div><div class="big-num">${fmt(p.soloVictories)}</div></div>
-        <div class="stat"><div class="label">${IC.duo} Survivant duo</div><div class="big-num">${fmt(p.duoVictories)}</div></div>
+        <div class="stat"><div class="label">${IC.v3} 3 vs 3</div><div class="big-num">${fmt(p["3vs3Victories"])}</div></div>
+        <div class="stat"><div class="label">${IC.solo} Solo Showdown</div><div class="big-num">${fmt(p.soloVictories)}</div></div>
+        <div class="stat"><div class="label">${IC.duo} Duo Showdown</div><div class="big-num">${fmt(p.duoVictories)}</div></div>
         <div class="stat"><div class="label">${IC.trophy} Total</div><div class="big-num">${fmt(p["3vs3Victories"] + p.soloVictories + p.duoVictories)}</div></div>
       </div>`)}
 
-    ${sec(`Forme récente`, `<div id="form">${loading()}</div>`)}
+    ${sec(`Recent form`, `<div id="form">${loading()}</div>`)}
 
     <div class="sec-grid">
-      ${sec(`${IC.calendar} Activité`, `<div id="activity">${loading()}</div>`)}
-      ${sec("Coéquipiers et rivaux", `<div id="mates">${loading()}</div>`)}
+      ${sec(`${IC.calendar} Activity`, `<div id="activity">${loading()}</div>`)}
+      ${sec("Teammates and rivals", `<div id="mates">${loading()}</div>`)}
     </div>
 
     ${sec(`Brawlers`, `
       <div class="toolbar">
-        <input id="bsearch" class="input" placeholder="🔍 Chercher un brawler" />
+        <input id="bsearch" class="input" placeholder="🔍 Search a brawler" />
         <select id="bview">
-          <option value="tiles">Affichage : tuiles</option>
-          <option value="cards">Affichage : cartes</option>
+          <option value="tiles">View: tiles</option>
+          <option value="cards">View: cards</option>
         </select>
         <select id="bsort">
-          <option value="trophies">Trier : trophées</option>
-          <option value="power">Trier : puissance</option>
-          <option value="prestige">Trier : prestige</option>
-          <option value="streak">Trier : meilleure série</option>
-          <option value="name">Trier : nom</option>
+          <option value="trophies">Sort: trophies</option>
+          <option value="power">Sort: power</option>
+          <option value="prestige">Sort: prestige</option>
+          <option value="streak">Sort: best streak</option>
+          <option value="name">Sort: name</option>
         </select>
-        <span class="small muted">Clique sur un brawler pour voir sa fiche</span>
+        <span class="small muted">Click a brawler to see its details</span>
       </div>
       <div class="brawler-grid" id="bgrid"></div>
       <div class="legend small muted">
-        <span>${IC.gadget} gadgets</span><span>${IC.star} pouvoirs stars</span>
-        <span>${IC.hyper} hypercharge</span><span>${IC.gear} gears</span><span>${IC.power11} puissance 11</span><span>${IC.streak} série en cours</span>
+        <span>${IC.gadget} gadgets</span><span>${IC.star} star powers</span>
+        <span>${IC.hyper} hypercharge</span><span>${IC.gear} gears</span><span>${IC.power11} power 11</span><span>${IC.streak} current streak</span>
       </div>`)}`;
 
   const renderGrid = () => {
@@ -641,11 +641,11 @@ function tabProfile(p, body) {
     if (tiles) {
       // Grille façon carte de joueur : prestige d'abord, puis rangs, puis brawlers pas débloqués
       const locked = brawlerList.filter((b) => !bs.some((o) => o.id === b.id) && b.name.toLowerCase().includes(q));
-      g.innerHTML = [...list.map((b) => brawlerTile(b, b)), ...locked.map((b) => brawlerTile(b, null))].join("") || `<p class="muted">Aucun brawler.</p>`;
+      g.innerHTML = [...list.map((b) => brawlerTile(b, b)), ...locked.map((b) => brawlerTile(b, null))].join("") || `<p class="muted">No brawlers.</p>`;
       g.querySelectorAll(".btile[data-id]").forEach((c) => (c.onclick = () => openBrawlerSheet(p, +c.dataset.id)));
       return;
     }
-    g.innerHTML = list.map(brawlerCard).join("") || `<p class="muted">Aucun brawler.</p>`;
+    g.innerHTML = list.map(brawlerCard).join("") || `<p class="muted">No brawlers.</p>`;
     // Clic sur une carte = fiche détaillée dans une fenêtre
     g.querySelectorAll(".brawler[data-id]").forEach((c) => (c.onclick = () => openBrawlerSheet(p, +c.dataset.id)));
   };
@@ -658,9 +658,9 @@ function tabProfile(p, body) {
   api(`/api/player/${cleanTag(p.tag)}/battles`).then((log) => {
     const items = log.items || [];
     document.getElementById("form").innerHTML = formHtml(items.slice(0, 25), p.tag) +
-      (items.length ? `<h3 style="margin:18px 0 8px">Dernières parties</h3>
+      (items.length ? `<h3 style="margin:18px 0 8px">Latest battles</h3>
         <div class="battles">${items.slice(0, 5).map((b) => battleDetail(b, p.tag)).join("")}</div>
-        <p style="margin:10px 0 0"><a class="chip" href="#/profil/${cleanTag(p.tag)}/parties">Voir toutes les parties →</a></p>` : "");
+        <p style="margin:10px 0 0"><a class="chip" href="#/profil/${cleanTag(p.tag)}/parties">See all battles →</a></p>` : "");
     document.getElementById("score-card").innerHTML = scoreHtml(p, items);
     fillExtraStats(p, items);
     // Brawler le plus joué, d'après les parties enregistrées par le site
@@ -670,22 +670,22 @@ function tabProfile(p, body) {
     const mp = document.getElementById("most-played");
     if (mp) {
       mp.classList.remove("muted");
-      mp.innerHTML = top ? `<span class="streak-val" title="${top[1]} parties">${img(portraitImg(+top[0]), "", "streak-head")}${esc(cap(brawlerList.find((x) => x.id === +top[0])?.name || ""))} <span class="muted small">${top[1]} parties</span></span>` : "—";
+      mp.innerHTML = top ? `<span class="streak-val" title="${top[1]} battles">${img(portraitImg(+top[0]), "", "streak-head")}${esc(cap(brawlerList.find((x) => x.id === +top[0])?.name || ""))} <span class="muted small">${top[1]} battles</span></span>` : "—";
     }
     document.getElementById("activity").innerHTML = activityHtml(items, p.tag);
     document.getElementById("mates").innerHTML = matesHtml(items, p.tag);
-  }).catch(() => (document.getElementById("form").innerHTML = `<p class="muted">Parties indisponibles.</p>`));
+  }).catch(() => (document.getElementById("form").innerHTML = `<p class="muted">Battles unavailable.</p>`));
 }
 
 function brawlerCard(b) {
   const tip = [
-    `Record : ${fmt(b.highestTrophies)}`,
-    b.skin?.name ? `Skin : ${cap(b.skin.name)}` : "",
-    `Meilleure série : ${b.maxWinStreak || 0}`,
-    b.gadgets?.length ? `Gadgets : ${b.gadgets.map((x) => cap(x.name)).join(", ")}` : "",
-    b.starPowers?.length ? `Pouvoirs stars : ${b.starPowers.map((x) => cap(x.name)).join(", ")}` : "",
-    b.hyperCharges?.length ? `Hypercharge : ${b.hyperCharges.map((x) => cap(x.name)).join(", ")}` : "",
-    b.gears?.length ? `Gears : ${b.gears.map((x) => cap(x.name)).join(", ")}` : "",
+    `Highest: ${fmt(b.highestTrophies)}`,
+    b.skin?.name ? `Skin: ${cap(b.skin.name)}` : "",
+    `Best streak: ${b.maxWinStreak || 0}`,
+    b.gadgets?.length ? `Gadgets: ${b.gadgets.map((x) => cap(x.name)).join(", ")}` : "",
+    b.starPowers?.length ? `Star Powers: ${b.starPowers.map((x) => cap(x.name)).join(", ")}` : "",
+    b.hyperCharges?.length ? `Hypercharge: ${b.hyperCharges.map((x) => cap(x.name)).join(", ")}` : "",
+    b.gears?.length ? `Gears: ${b.gears.map((x) => cap(x.name)).join(", ")}` : "",
   ].filter(Boolean).join("\n");
   return `
     <div class="brawler ${rankClass(b.trophies)} prest-${Math.min(3, b.prestigeLevel || 0)}" data-id="${b.id}" title="${esc(tip)}" style="cursor:pointer">
@@ -693,7 +693,7 @@ function brawlerCard(b) {
       ${brawlerBadge(b, "pbadge-card")}
       <div class="brawler-art">${img(brawlerImg(b.id), b.name)}</div>
       <div class="name">${esc(cap(b.name))}</div>
-      <div class="b-tro"><span title="Trophées actuels">${IC.trophy}${fmt(b.trophies)}</span><span title="Record">${IC.highest}${fmt(b.highestTrophies)}</span></div>
+      <div class="b-tro"><span title="Current trophies">${IC.trophy}${fmt(b.trophies)}</span><span title="Highest">${IC.highest}${fmt(b.highestTrophies)}</span></div>
       <div class="tbar"><span style="width:${Math.min(100, (b.trophies / Math.max(1, b.highestTrophies)) * 100)}%"></span></div>
       <div class="pills">
         ${b.gadgets?.length ? `<i class="pill-ic">${buffIc("gadget", b.buffies?.gadget)}${b.gadgets.length}</i>` : ""}
@@ -717,23 +717,23 @@ function formHtml(items, myTag) {
   }
   const favs = Object.entries(usage).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const stars = items.filter((b) => b.battle?.starPlayer?.tag === myTag).length;
-  if (!items.length) return `<p class="muted">Aucune partie récente.</p>`;
+  if (!items.length) return `<p class="muted">No recent battles.</p>`;
   return `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <span><strong class="wr-good">${wins} V</strong> · <strong class="wr-bad">${losses} D</strong> · Taux de victoire : <strong>${pct(wins / Math.max(1, wins + losses))}</strong> · ⭐ Joueur star : <strong>${stars}</strong></span>
-      <span>Trophées : <strong class="${delta >= 0 ? "wr-good" : "wr-bad"}">${delta >= 0 ? "+" : ""}${delta}</strong></span>
+      <span><strong class="wr-good">${wins} W</strong> · <strong class="wr-bad">${losses} L</strong> · Win rate: <strong>${pct(wins / Math.max(1, wins + losses))}</strong> · ⭐ Star player: <strong>${stars}</strong></span>
+      <span>Trophies: <strong class="${delta >= 0 ? "wr-good" : "wr-bad"}">${delta >= 0 ? "+" : ""}${delta}</strong></span>
     </div>
     <div class="wl"><div class="w" style="flex:${wins}"></div><div class="l" style="flex:${losses}"></div></div>
-    ${favs.length ? `<div class="small muted" style="margin-top:8px">Brawlers les plus joués :</div>
-      <div class="mini-brawlers" style="margin-top:6px">${favs.map(([n, c]) => `<span title="${esc(cap(n))} — ${c} parties">${img(brawlerImg(n), n)}</span>`).join("")}</div>` : ""}`;
+    ${favs.length ? `<div class="small muted" style="margin-top:8px">Most played brawlers:</div>
+      <div class="mini-brawlers" style="margin-top:6px">${favs.map(([n, c]) => `<span title="${esc(cap(n))} — ${c} battles">${img(brawlerImg(n), n)}</span>`).join("")}</div>` : ""}`;
 }
 
 // ---------- Image de profil ----------
 async function makeCard(p) {
   const modal = document.createElement("div");
   modal.className = "modal";
-  modal.innerHTML = `<div class="modal-box modal-wide"><h3>Ton image de profil</h3><div id="card-wrap">${loading("Création de l'image…")}</div>
-    <div class="modal-actions"><a class="btn" id="dl" download="KD6-Brawl-${cleanTag(p.tag)}.png">⬇ Télécharger</a><button class="btn btn-ghost" id="close">Fermer</button></div></div>`;
+  modal.innerHTML = `<div class="modal-box modal-wide"><h3>Your profile image</h3><div id="card-wrap">${loading("Creating the image…")}</div>
+    <div class="modal-actions"><a class="btn" id="dl" download="KD6-Brawl-${cleanTag(p.tag)}.png">⬇ Download</a><button class="btn btn-ghost" id="close">Close</button></div></div>`;
   document.body.appendChild(modal);
   const close = () => modal.remove();
   modal.onclick = (e) => { if (e.target === modal) close(); };
@@ -827,7 +827,7 @@ async function makeCard(p) {
   g.save(); g.translate(M + 14, M + 184); g.rotate(-0.05);
   rr(0, 0, 70, 30, 7, lin(0, 0, 70, 0, [[0, "#ffd23f"], [1, "#ff7a18"]])); txt("KD6", 9, 25, '26px "Lilita One"', "#1d1200"); g.restore();
   txt("-Brawl", M + 92, M + 208, '26px "Lilita One"', "#fff");
-  txt(`Niveau ${p.expLevel}  ·  généré le ${new Date().toLocaleDateString("fr-FR")}`, M + 690, M + 205, "700 18px Inter", "rgba(255,255,255,.7)", "right");
+  txt(`Level ${p.expLevel}  ·  made on ${new Date().toLocaleDateString("en-US")}`, M + 690, M + 205, "700 18px Inter", "rgba(255,255,255,.7)", "right");
 
   // ---- en-tête : trophées & classé ----
   const bigBlock = (x, topIcon, label1, v1, i1, label2, v2, i2) => {
@@ -839,14 +839,14 @@ async function makeCard(p) {
       txt(val, x + 230, y + 54, '56px "Lilita One"', "#fff", "center", 8);
     });
   };
-  bigBlock(W - 820, trophyI, "Record", fmt(p.highestTrophies), highestI, "Actuels", fmt(p.trophies), trophyI);
-  bigBlock(W - 420, rankBest || rankCur, "Meilleur", fmt(p.highestAllTimeRankedElo || 0), rankBest, "Actuel", fmt(p.rankedElo || 0), rankCur);
+  bigBlock(W - 820, trophyI, "Highest", fmt(p.highestTrophies), highestI, "Current", fmt(p.trophies), trophyI);
+  bigBlock(W - 420, rankBest || rankCur, "Best", fmt(p.highestAllTimeRankedElo || 0), rankBest, "Current", fmt(p.rankedElo || 0), rankCur);
 
   // ---- panneau de stats ----
   const PY = HEAD + 10;
   rr(M, PY, W - 2 * M, PANEL, 26, "rgba(248,244,255,.95)", "#1a0f3a", 4);
   const colW = (W - 2 * M) / 3;
-  const titles = ["Stats de base", "Progression", "Classé & Fame"];
+  const titles = ["Basic stats", "Progress", "Ranked & Fame"];
   titles.forEach((t, i) => {
     const cx = M + colW * i + colW / 2;
     g.font = '26px "Lilita One"'; const tw = g.measureText(t).width + 30;
@@ -863,30 +863,30 @@ async function makeCard(p) {
     txt(value, x + w - 10, y + 27, '24px "Lilita One"', "#1a0f3a", "right");
   };
   const of = (a, b) => `${fmt(a)} / ${fmt(b)}`;
-  [[prestTot, "Prestige total", fmt(p.totalPrestigeLevel)],
-   [credI, "Crédits de Fame", fmt(p.fame)],
-   [xpI, "Niveau d'XP", `${p.expLevel}`],
-   [best ? bestHead : streakI, "Plus longue série", best ? `${best.maxWinStreak}` : "—"],
-   [v3I, "Victoires 3c3", fmt(p["3vs3Victories"])],
-   [soloI, "Victoires solo", fmt(p.soloVictories)],
-   [duoI, "Victoires duo", fmt(p.duoVictories)]].forEach((r, i) => row(0, i, ...r));
+  [[prestTot, "Total prestige", fmt(p.totalPrestigeLevel)],
+   [credI, "Fame credits", fmt(p.fame)],
+   [xpI, "XP level", `${p.expLevel}`],
+   [best ? bestHead : streakI, "Longest win streak", best ? `${best.maxWinStreak}` : "—"],
+   [v3I, "3v3 wins", fmt(p["3vs3Victories"])],
+   [soloI, "Solo wins", fmt(p.soloVictories)],
+   [duoI, "Duo wins", fmt(p.duoVictories)]].forEach((r, i) => row(0, i, ...r));
   const prog = [
     [unlockI, "Brawlers", bs.length, total, "#9ca3af"],
-    [p11I, "Puissance 11", bs.filter((b) => b.power === 11).length, total, "#e64aa8"],
+    [p11I, "Power 11", bs.filter((b) => b.power === 11).length, total, "#e64aa8"],
     [gadI, "Gadgets", sum((b) => b.gadgets?.length || 0), tot("gadgets"), "#34d058"],
-    [spI, "Pouvoirs stars", sum((b) => b.starPowers?.length || 0), tot("starPowers"), "#f5c518"],
+    [spI, "Star Powers", sum((b) => b.starPowers?.length || 0), tot("starPowers"), "#f5c518"],
     [gearI, "Gears", sum((b) => b.gears?.length || 0), tot("gears"), "#38bdf8"],
     [hcI, "Hypercharges", sum((b) => b.hyperCharges?.length || 0), tot("hyperCharges"), "#c084fc"],
     [buffI, "Buffies", buffies, BUFFIES_TOTAL, "#fb7185"],
   ];
   prog.forEach(([im, l, a, b, col], i) => row(1, i, im, l, of(a, b), b ? a / b : 0, col));
-  [[rankCur, "Rang actuel", rankFr(p.rankedRankName)],
-   [rankSeason, "Meilleur saison", rankFr(p.highestSeasonRankedRankName)],
-   [rankBest, "Meilleur de tous", rankFr(p.highestAllTimeRankedRankName)],
-   [fameI || credI, "Rang de Fame", fameName(p.fameTierName)],
-   [powI, "Puissance moyenne", (sum((b) => b.power) / Math.max(1, bs.length)).toFixed(2)],
-   [prImg[3], "Brawlers prestige 3", fmt(bs.filter((b) => b.prestigeLevel >= 3).length)],
-   [prImg[2], "Brawlers prestige 2", fmt(bs.filter((b) => b.prestigeLevel === 2).length)]].forEach((r, i) => row(2, i, ...r));
+  [[rankCur, "Current rank", rankFr(p.rankedRankName)],
+   [rankSeason, "Best this season", rankFr(p.highestSeasonRankedRankName)],
+   [rankBest, "Best of all time", rankFr(p.highestAllTimeRankedRankName)],
+   [fameI || credI, "Fame rank", fameName(p.fameTierName)],
+   [powI, "Average power", (sum((b) => b.power) / Math.max(1, bs.length)).toFixed(2)],
+   [prImg[3], "Prestige 3 brawlers", fmt(bs.filter((b) => b.prestigeLevel >= 3).length)],
+   [prImg[2], "Prestige 2 brawlers", fmt(bs.filter((b) => b.prestigeLevel === 2).length)]].forEach((r, i) => row(2, i, ...r));
 
   // ---- grille des brawlers ----
   const PCOL = { 3: ["#ffcf3a", "#b8860b"], 2: ["#e8334f", "#7a1024"], 1: ["#8b5cf6", "#3b1a8f"] };
@@ -925,5 +925,5 @@ async function makeCard(p) {
   c.className = "card-canvas";
   wrap.appendChild(c);
   try { modal.querySelector("#dl").href = c.toDataURL("image/png"); }
-  catch { modal.querySelector("#dl").outerHTML = `<span class="muted small">Téléchargement indisponible en mode démo.</span>`; }
+  catch { modal.querySelector("#dl").outerHTML = `<span class="muted small">Download unavailable in demo mode.</span>`; }
 }
