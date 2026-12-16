@@ -212,7 +212,7 @@ async function pageRankings() {
     <p class="muted">Top 200 players, clubs and brawlers, global or by country.</p>
     <div class="toolbar">
       <div class="tabs" id="rtabs">
-        ${[["players", "Players"], ["ranked", "Ranked"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
+        ${[["players", "Players"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
           `<button data-k="${k}" class="${s.type === k ? "active" : ""}">${l}</button>`).join("")}
       </div>
       <select id="country">${COUNTRIES.map(([c, l]) => `<option value="${c}" ${c === s.country ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -227,12 +227,6 @@ async function pageRankings() {
 
   const url = s.type === "brawlers" ? `/api/rankings/${s.country}/brawlers/${s.brawler}` : `/api/rankings/${s.country}/${s.type}`;
   try {
-    if (s.type === "ranked") {
-      document.getElementById("rtable").innerHTML = `<div class="card mine-hint"><span style="font-size:1.6rem">⚠️</span>
-        <span><strong>Ranked leaderboard not available.</strong> Supercell doesn't share the Ranked leaderboard in its API: it can only be seen in the game.
-        You can still see each player's Ranked points, rank and best score on their profile.</span></div>`;
-      return;
-    }
     const data = await api(url);
     const rows = data.items || [];
     const isClub = s.type === "clubs";
