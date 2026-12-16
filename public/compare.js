@@ -116,6 +116,46 @@ function cmpH2H(LA, LB, tagA, tagB) {
   return games.sort((x, y) => (x.b.battleTime < y.b.battleTime ? 1 : -1));
 }
 
+// Course aux trophées : trophées gagnés/perdus cumulés sur les 25 derniers matchs (une flèche par joueur)
+function raceHtml(LA, LB, A, B) {
+  const series = (list) => {
+    const pts = [0];
+    for (const b of list.slice(0, 25).reverse()) pts.push(pts[pts.length - 1] + (b.battle?.trophyChange || 0));
+    return pts;
+  };
+  const sa = series(LA), sb = series(LB);
+  if (sa.length < 2 && sb.length < 2) return "";
+  const W = 900, H = 320, L = 56, R = 110, T = 24, Bm = 36;
+  const n = Math.max(sa.length, sb.length) - 1 || 1;
+  let lo = Math.min(0, ...sa, ...sb), hi = Math.max(0, ...sa, ...sb);
+  if (hi - lo < 20) { hi += 10; lo -= 10; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const x = (i) => L + (i / n) * (W - L - R);
+  const y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - Bm);
+  const path = (pts) => pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const step = Math.max(10, Math.ceil((hi - lo) / 5 / 10) * 10);
+  const ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  const sign = (v) => (v > 0 ? "+" : "") + fmt(v);
+  const end = (pts, cls) => pts.length > 1 ? `<text class="re ${cls}" x="${(x(pts.length - 1) + 14).toFixed(1)}" y="${(y(pts[pts.length - 1]) + 5).toFixed(1)}">${sign(pts[pts.length - 1])}</text>` : "";
+  return `<h3 class="cmp-sec" style="margin-top:22px">Trophy race · last 25 games</h3>
+    <div class="card cmp-race-card">
+      <svg class="cmp-race" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trophy race chart">
+        <defs>
+          <marker id="arr-a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ddbff"/></marker>
+          <marker id="arr-b" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5c7a"/></marker>
+        </defs>
+        <rect class="rbox" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" rx="8"/>
+        ${ticks.map((v) => `<line class="${v === 0 ? "rzero" : "rgrid"}" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="rtick" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${sign(v)}</text>`).join("")}
+        <text class="rtick" x="${L}" y="${H - 10}">oldest</text><text class="rtick" x="${W - R}" y="${H - 10}" text-anchor="end">latest game</text>
+        ${sa.length > 1 ? `<path class="rl a" d="${path(sa)}" marker-end="url(#arr-a)"/>` : ""}
+        ${sb.length > 1 ? `<path class="rl b" d="${path(sb)}" marker-end="url(#arr-b)"/>` : ""}
+        ${end(sa, "a")}${end(sb, "b")}
+      </svg>
+      <div class="cmp-legend"><span><i class="a"></i>${esc(A.name)}</span><span><i class="b"></i>${esc(B.name)}</span></div>
+    </div>`;
+}
+
 function h2hHtml(games, A, B) {
   const vs = games.filter((g) => !g.together), tog = games.filter((g) => g.together);
   const wa = vs.filter((g) => g.win === "a").length, wb = vs.filter((g) => g.win === "b").length;
@@ -339,5 +379,6 @@ async function pageCompare(tagA, tagB) {
         <div class="cmp-legend"><span><i class="a"></i>${esc(A.name)}</span><span><i class="b"></i>${esc(B.name)}</span></div>
         <div class="small muted" style="text-align:center">Each axis: the best of the two reaches the edge.</div></div>
       <div><h3 class="cmp-sec" style="margin-top:4px">Head to head</h3>${h2h}</div>
-    </div>`;
+    </div>
+    ${raceHtml(LA, LB, A, B)}`;
 }

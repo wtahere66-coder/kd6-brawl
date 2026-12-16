@@ -986,3 +986,17 @@ body.read-only .legacy-edit { display: none; }
 /* ---------- Classement Ranked ---------- */
 .rk-tier { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
 .rk-tier img { width: 30px; height: 30px; object-fit: contain; }
+
+/* ---------- Compare : course aux trophées ---------- */
+.cmp-race-card { padding: 14px 16px 10px; }
+.cmp-race { width: 100%; display: block; }
+.cmp-race .rbox { fill: rgba(255, 255, 255, .025); stroke: rgba(255, 255, 255, .12); }
+.cmp-race .rgrid { stroke: rgba(255, 255, 255, .06); }
+.cmp-race .rzero { stroke: rgba(255, 255, 255, .3); stroke-dasharray: 4 4; }
+.cmp-race .rtick { fill: var(--muted); font-size: 12px; }
+.cmp-race .rl { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.cmp-race .rl.a { stroke: var(--cyan); }
+.cmp-race .rl.b { stroke: var(--loss); }
+.cmp-race .re { font-family: "Lilita One", sans-serif; font-size: 18px; }
+.cmp-race .re.a { fill: var(--cyan); }
+.cmp-race .re.b { fill: var(--loss); }
