@@ -222,7 +222,9 @@ const histFile = (tag) => path.join(DATA_DIR, `${clean(tag)}.json`);
 const MAX_BATTLES = 2000;
 
 function loadHist(tag) {
-  try { return JSON.parse(fs.readFileSync(histFile(tag), "utf8")); }
+  try { return JSON.parse(fs.readFileSync(histFile(tag), "utf8")); } catch {}
+  // Sur Render le dossier data/ est vidé à chaque redémarrage : on repart de l'historique livré dans seed/
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, "seed", `${clean(tag)}.json`), "utf8")); }
   catch { return { snapshots: [], battles: [] }; }
 }
 function saveHist(tag, h) { fs.writeFileSync(histFile(tag), JSON.stringify(h)); }
