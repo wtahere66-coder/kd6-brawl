@@ -209,7 +209,7 @@ async function pageRankings() {
   if (!s.brawler && brawlerList[0]) s.brawler = String(brawlerList[0].id);
   app.innerHTML = `
     <h1>Rankings</h1>
-    <p class="muted">${s.type === "ranked" ? "Ranked points of the 200 best players of the region (by trophies). The game has no official Ranked leaderboard, so KD6-Brawl builds this one. The first load can take a few seconds." : "Top 200 players, clubs and brawlers, global or by country."}</p>
+    <p class="muted">${s.type === "ranked" ? "Best Ranked players by points. The game has no official Ranked leaderboard, so KD6-Brawl builds this one by scanning the Ranked games of top players (Masters and Pro). Updated every 30 min; the first load can take up to a minute." : "Top 200 players, clubs and brawlers, global or by country."}</p>
     <div class="toolbar">
       <div class="tabs" id="rtabs">
         ${[["players", "Players"], ["ranked", "Ranked"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
