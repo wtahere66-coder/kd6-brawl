@@ -371,6 +371,23 @@ const routes = [
   }],
   [/^\/api\/player\/([^/]+)\/history$/, async (m) => historySummary(m[1])],
   [/^\/api\/club\/([^/]+)$/, (m) => cached("c" + m[1], 120e3, () => bs(`/clubs/${tagEnc(m[1])}`))],
+  // Classement Ranked : l'API n'en donne pas, on le construit à partir des profils du top 200 trophées
+  [/^\/api\/rankings\/([a-zA-Z]+)\/ranked$/, (m) => cached(`rk${m[1]}`, 30 * 60e3, async () => {
+    const top = await bs(`/rankings/${m[1].toLowerCase()}/players?limit=200`);
+    const tags = (top.items || []).map((x) => x.tag);
+    const out = [];
+    for (let i = 0; i < tags.length; i += 10) {
+      const batch = await Promise.allSettled(tags.slice(i, i + 10).map((t) => cached("rp" + clean(t), 30 * 60e3, () => bs(`/players/${tagEnc(t)}`))));
+      for (const r of batch) if (r.status === "fulfilled" && r.value.rankedElo) out.push(r.value);
+    }
+    out.sort((a, b) => b.rankedElo - a.rankedElo || (b.highestAllTimeRankedElo || 0) - (a.highestAllTimeRankedElo || 0));
+    return {
+      pool: tags.length,
+      items: out.map((p, i) => ({ rank: i + 1, tag: p.tag, name: p.name, nameColor: p.nameColor, icon: p.icon, club: p.club,
+        trophies: p.trophies, rankedElo: p.rankedElo, highestAllTimeRankedElo: p.highestAllTimeRankedElo,
+        rankedRank: p.rankedRank, rankedRankName: p.rankedRankName })),
+    };
+  })],
   [/^\/api\/rankings\/([a-zA-Z]+)\/(players|clubs)$/, (m) =>
     cached(`r${m[1]}${m[2]}`, 600e3, () => bs(`/rankings/${m[1].toLowerCase()}/${m[2]}?limit=200`)
       .then((r) => { if (m[2] === "players") indexPlayers(r.items || []); return r; }))],

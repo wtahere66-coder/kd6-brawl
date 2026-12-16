@@ -982,3 +982,7 @@ body.read-only .legacy-edit { display: none; }
 .sig-facts > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border-top: 1px solid rgba(255, 255, 255, .06); padding-top: 8px; }
 .sig-facts strong { text-align: right; }
 @media (max-width: 720px) { .cmp-sigs { grid-template-columns: 1fr; } }
+
+/* ---------- Classement Ranked ---------- */
+.rk-tier { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+.rk-tier img { width: 30px; height: 30px; object-fit: contain; }

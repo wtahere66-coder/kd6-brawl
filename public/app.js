@@ -209,10 +209,10 @@ async function pageRankings() {
   if (!s.brawler && brawlerList[0]) s.brawler = String(brawlerList[0].id);
   app.innerHTML = `
     <h1>Rankings</h1>
-    <p class="muted">Top 200 players, clubs and brawlers, global or by country.</p>
+    <p class="muted">${s.type === "ranked" ? "Ranked points of the 200 best players of the region (by trophies). The game has no official Ranked leaderboard, so KD6-Brawl builds this one. The first load can take a few seconds." : "Top 200 players, clubs and brawlers, global or by country."}</p>
     <div class="toolbar">
       <div class="tabs" id="rtabs">
-        ${[["players", "Players"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
+        ${[["players", "Players"], ["ranked", "Ranked"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
           `<button data-k="${k}" class="${s.type === k ? "active" : ""}">${l}</button>`).join("")}
       </div>
       <select id="country">${COUNTRIES.map(([c, l]) => `<option value="${c}" ${c === s.country ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -227,6 +227,25 @@ async function pageRankings() {
 
   const url = s.type === "brawlers" ? `/api/rankings/${s.country}/brawlers/${s.brawler}` : `/api/rankings/${s.country}/${s.type}`;
   try {
+    if (s.type === "ranked") {
+      document.getElementById("rtable").innerHTML = loading("Building the Ranked leaderboard…");
+      const data = await api(`/api/rankings/${s.country}/ranked`);
+      const rows = data.items || [];
+      document.getElementById("rtable").innerHTML = rows.length ? `
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Player</th><th>Rank</th><th class="num">Best</th><th class="num">Points</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td class="pos p${r.rank}">${r.rank}</td>
+          <td><div class="player-cell">${img(iconImg(r.icon?.id), "icon")}
+            <div><a href="#/profil/${cleanTag(r.tag)}" style="color:#${(r.nameColor || "0xffffffff").slice(-6)}">${esc(r.name)}</a>
+            <div class="small muted">${esc(r.club?.name || "—")}</div></div></div></td>
+          <td><span class="rk-tier">${r.rankedRank ? `<img src="${rankedIcon(r.rankedRank)}" alt="">` : ""}${esc(rankFr(r.rankedRankName || ""))}</span></td>
+          <td class="num muted">${fmt(r.highestAllTimeRankedElo)}</td>
+          <td class="num" style="font-weight:700;color:var(--accent)">${fmt(r.rankedElo)}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>` : `<p class="muted">No ranked data for this region.</p>`;
+      return;
+    }
     const data = await api(url);
     const rows = data.items || [];
     const isClub = s.type === "clubs";
