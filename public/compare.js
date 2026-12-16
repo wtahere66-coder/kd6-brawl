@@ -165,8 +165,6 @@ function h2hHtml(games, A, B) {
     <div class="h2h-list">${list}</div></div>`;
 }
 
-const cmpState = { q: "", sort: "diff" };
-
 async function pageCompare(tagA, tagB) {
   tagA = tagA ? cleanTag(tagA) : getMyTag();
   tagB = tagB ? cleanTag(tagB) : "";
@@ -299,59 +297,47 @@ async function pageCompare(tagA, tagB) {
   const rowsHtml = sections.map(([t, rows]) => `<h3 class="cmp-sec">${t}</h3>${rows.join("")}`).join("");
   const verdict = winsA === winsB ? "It's a tie!" : `${esc(winsA > winsB ? A.name : B.name)} wins`;
 
+  const sig = (p, list, side) => {
+    const t = "#" + cleanTag(p.tag);
+    const top = [...(p.brawlers || [])].sort((x, y) => y.trophies - x.trophies).slice(0, 5);
+    const use = {}, modes = {};
+    for (const b of list.slice(0, 25)) {
+      const me = findMe(b, t);
+      if (me?.brawler) {
+        const u = (use[me.brawler.id] ||= { id: me.brawler.id, name: me.brawler.name, ...tally() });
+        addT(u, outcome(b, t));
+      }
+      const m = b.battle?.mode || b.event?.mode;
+      if (m) modes[m] = (modes[m] || 0) + 1;
+    }
+    const main = Object.values(use).sort((x, y) => y.n - x.n)[0];
+    const fav = Object.entries(modes).sort((x, y) => y[1] - x[1])[0];
+    const p11 = (p.brawlers || []).filter((b) => b.trophies >= 1000).length;
+    return `<div class="card sig ${side}">
+      <h3 class="sig-name ${side === "a" ? "cmp-a" : "cmp-b"}">${esc(p.name)}</h3>
+      <div class="sig-top">${top.map((b, i) => `<div class="sig-row">
+        <span class="sig-n">${i + 1}</span>
+        <img src="${portraitImg(b.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${brawlerImg(b.id)}'">
+        <span class="sig-bn">${esc(cap(b.name))}</span>${brawlerBadge(b, "cmp-badge")}
+        <strong class="sig-t">${IC.trophy}${fmt(b.trophies)}</strong></div>`).join("")}</div>
+      <div class="sig-facts">
+        <div><span class="muted small">Main right now</span><strong>${main ? `${esc(cap(main.name))} <span class="muted small">· ${main.n} games · ${(wrOf(main) * 100).toFixed(0)}% WR</span>` : "—"}</strong></div>
+        <div><span class="muted small">Favorite mode</span><strong>${fav ? `${esc(modeName(fav[0]))} <span class="muted small">· ${fav[1]} / ${Math.min(25, list.length)} games</span>` : "—"}</strong></div>
+        <div><span class="muted small">Brawlers at 1000+</span><strong>${p11}</strong></div>
+      </div></div>`;
+  };
+
   body.innerHTML = `
     <div class="cmp-heads">${head(A, "a")}<div class="cmp-score">
         <div class="cmp-big"><span class="a">${winsA}</span> – <span class="b">${winsB}</span></div>
         <div class="small muted">stats won</div><div class="cmp-verdict">${verdict}</div></div>${head(B, "b")}</div>
-    <div class="cmp-duo">
+    <div class="card cmp-table">${rowsHtml}</div>
+    <h3 class="cmp-sec" style="margin-top:22px">Signature brawlers</h3>
+    <div class="cmp-sigs">${sig(A, LA, "a")}${sig(B, LB, "b")}</div>
+    <div class="cmp-duo" style="margin-top:22px">
       <div class="card cmp-radar-card"><h3 class="cmp-sec" style="margin-top:4px">Overview</h3>${radar}
         <div class="cmp-legend"><span><i class="a"></i>${esc(A.name)}</span><span><i class="b"></i>${esc(B.name)}</span></div>
         <div class="small muted" style="text-align:center">Each axis: the best of the two reaches the edge.</div></div>
       <div><h3 class="cmp-sec" style="margin-top:4px">Head to head</h3>${h2h}</div>
-    </div>
-    <div class="card cmp-table">${rowsHtml}</div>
-    ${sec("Brawler by brawler", `
-      <div class="toolbar">
-        <input id="cmp-q" class="input" placeholder="🔍 Search a brawler" value="${esc(cmpState.q)}">
-        <select id="cmp-sort">
-          ${[["diff", "Sort: biggest gap"], ["a", `Sort: ${A.name}`], ["b", `Sort: ${B.name}`], ["name", "Sort: name"]]
-            .map(([k, l]) => `<option value="${k}" ${cmpState.sort === k ? "selected" : ""}>${esc(l)}</option>`).join("")}
-        </select>
-        <span class="small muted" id="cmp-count"></span>
-      </div>
-      <div class="table-wrap"><table class="cmp-bt">
-        <thead><tr><th class="num">${esc(A.name)}</th><th>Brawler</th><th>${esc(B.name)}</th></tr></thead>
-        <tbody id="cmp-tb"></tbody></table></div>`)}`;
-
-  const byA = Object.fromEntries((A.brawlers || []).map((b) => [b.id, b]));
-  const byB = Object.fromEntries((B.brawlers || []).map((b) => [b.id, b]));
-  const all = (brawlerList.length ? brawlerList : [...(A.brawlers || []), ...(B.brawlers || [])])
-    .filter((b, i, arr) => arr.findIndex((x) => x.id === b.id) === i)
-    .filter((b) => byA[b.id] || byB[b.id]);
-  const cell = (b, other, side) => {
-    if (!b) return `<td class="${side === "a" ? "num" : ""} muted">🔒</td>`;
-    const win = b.trophies > (other?.trophies ?? -1);
-    const badge = brawlerBadge(b, "cmp-badge");
-    const val = `<span class="${win ? "wr-good" : ""}"><strong>${fmt(b.trophies)}</strong></span> <span class="muted small">P${b.power}</span>`;
-    return side === "a" ? `<td class="num"><span class="cmp-cell">${val}${badge}</span></td>` : `<td><span class="cmp-cell">${badge}${val}</span></td>`;
-  };
-  const renderBt = () => {
-    const q = cmpState.q.toLowerCase();
-    const tr = (b) => (byA[b.id]?.trophies || 0), trB = (b) => (byB[b.id]?.trophies || 0);
-    const sorters = {
-      diff: (x, y) => Math.abs(tr(y) - trB(y)) - Math.abs(tr(x) - trB(x)),
-      a: (x, y) => tr(y) - tr(x), b: (x, y) => trB(y) - trB(x),
-      name: (x, y) => x.name.localeCompare(y.name),
-    };
-    const list = all.filter((b) => b.name.toLowerCase().includes(q)).sort(sorters[cmpState.sort]);
-    const ahead = all.filter((b) => tr(b) > trB(b)).length, behind = all.filter((b) => trB(b) > tr(b)).length;
-    document.getElementById("cmp-count").innerHTML = `Ahead on: <strong class="cmp-a">${esc(A.name)} ${ahead}</strong> · <strong class="cmp-b">${esc(B.name)} ${behind}</strong>`;
-    document.getElementById("cmp-tb").innerHTML = list.map((b) => `<tr>
-      ${cell(byA[b.id], byB[b.id], "a")}
-      <td><div class="player-cell"><img src="${portraitImg(b.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${brawlerImg(b.id)}'"><span style="font-weight:600">${esc(cap(b.name))}</span></div></td>
-      ${cell(byB[b.id], byA[b.id], "b")}</tr>`).join("") || `<tr><td colspan="3" class="muted">No brawlers.</td></tr>`;
-  };
-  document.getElementById("cmp-q").oninput = (e) => { cmpState.q = e.target.value; renderBt(); };
-  document.getElementById("cmp-sort").onchange = (e) => { cmpState.sort = e.target.value; renderBt(); };
-  renderBt();
+    </div>`;
 }

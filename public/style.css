@@ -964,3 +964,21 @@ body.read-only .legacy-edit { display: none; }
   .h2h-game { grid-template-columns: 1fr; text-align: center; }
   .h2h-p, .h2h-p.b { justify-content: center; flex-direction: row; text-align: left; }
 }
+
+/* ---------- Compare : brawlers signature ---------- */
+.cmp-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sig { padding: 14px 16px; }
+.sig.a { border-color: rgba(77, 219, 255, .4); }
+.sig.b { border-color: rgba(255, 92, 122, .4); }
+.sig-name { margin: 0 0 10px; font-size: 1.15rem; }
+.sig-top { display: flex; flex-direction: column; gap: 6px; }
+.sig-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.sig-row img:not(.gi) { width: 36px; height: 36px; border-radius: 8px; }
+.sig-row .pbadge, .sig-row .pbadge img { width: 26px; height: 26px; }
+.sig-n { font-family: "Lilita One", sans-serif; color: var(--accent); width: 14px; text-align: center; }
+.sig-bn { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sig-t { display: inline-flex; align-items: center; gap: 4px; }
+.sig-facts { display: grid; gap: 8px; margin-top: 12px; }
+.sig-facts > div { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border-top: 1px solid rgba(255, 255, 255, .06); padding-top: 8px; }
+.sig-facts strong { text-align: right; }
+@media (max-width: 720px) { .cmp-sigs { grid-template-columns: 1fr; } }
