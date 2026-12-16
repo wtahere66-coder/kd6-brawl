@@ -209,7 +209,7 @@ async function pageRankings() {
   if (!s.brawler && brawlerList[0]) s.brawler = String(brawlerList[0].id);
   app.innerHTML = `
     <h1>Rankings</h1>
-    <p class="muted">${s.type === "ranked" ? "Best Ranked players by points. The game has no official Ranked leaderboard, so KD6-Brawl builds this one by scanning the Ranked games of top players (Masters and Pro). Updated every 30 min; the first load can take up to a minute." : "Top 200 players, clubs and brawlers, global or by country."}</p>
+    <p class="muted">Top 200 players, clubs and brawlers, global or by country.</p>
     <div class="toolbar">
       <div class="tabs" id="rtabs">
         ${[["players", "Players"], ["ranked", "Ranked"], ["clubs", "Clubs"], ["brawlers", "By brawler"]].map(([k, l]) =>
@@ -228,22 +228,9 @@ async function pageRankings() {
   const url = s.type === "brawlers" ? `/api/rankings/${s.country}/brawlers/${s.brawler}` : `/api/rankings/${s.country}/${s.type}`;
   try {
     if (s.type === "ranked") {
-      document.getElementById("rtable").innerHTML = loading("Building the Ranked leaderboard…");
-      const data = await api(`/api/rankings/${s.country}/ranked`);
-      const rows = data.items || [];
-      document.getElementById("rtable").innerHTML = rows.length ? `
-      <div class="table-wrap"><table>
-        <thead><tr><th>#</th><th>Player</th><th>Rank</th><th class="num">Best</th><th class="num">Points</th></tr></thead>
-        <tbody>${rows.map((r) => `<tr>
-          <td class="pos p${r.rank}">${r.rank}</td>
-          <td><div class="player-cell">${img(iconImg(r.icon?.id), "icon")}
-            <div><a href="#/profil/${cleanTag(r.tag)}" style="color:#${(r.nameColor || "0xffffffff").slice(-6)}">${esc(r.name)}</a>
-            <div class="small muted">${esc(r.club?.name || "—")}</div></div></div></td>
-          <td><span class="rk-tier">${r.rankedRank ? `<img src="${rankedIcon(r.rankedRank)}" alt="">` : ""}${esc(rankFr(r.rankedRankName || ""))}</span></td>
-          <td class="num muted">${fmt(r.highestAllTimeRankedElo)}</td>
-          <td class="num" style="font-weight:700;color:var(--accent)">${fmt(r.rankedElo)}</td>
-        </tr>`).join("")}</tbody>
-      </table></div>` : `<p class="muted">No ranked data for this region.</p>`;
+      document.getElementById("rtable").innerHTML = `<div class="card mine-hint"><span style="font-size:1.6rem">⚠️</span>
+        <span><strong>Ranked leaderboard not available.</strong> Supercell doesn't share the Ranked leaderboard in its API: it can only be seen in the game.
+        You can still see each player's Ranked points, rank and best score on their profile.</span></div>`;
       return;
     }
     const data = await api(url);

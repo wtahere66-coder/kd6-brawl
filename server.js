@@ -361,64 +361,6 @@ function loadFavs() {
   try { return JSON.parse(fs.readFileSync(FAV_FILE, "utf8")); } catch { return []; }
 }
 
-// --- Classement Ranked ---
-// L'API n'a pas de classement Ranked. On le reconstruit : on part de joueurs connus, on lit leurs
-// parties classées, et on ajoute tous les joueurs Masters/Pro croisés (plusieurs tours).
-// Dans une partie classée, brawler.trophies = rang du joueur (0 = Bronze I … 18 = Masters I … 21 = Pro).
-const RANKED_MIN_TIER = 18;
-const rankedSeeds = new Set();
-const rankedBoards = {}; // pays -> { items, updated, building }
-async function buildRanked(cc) {
-  const prof = (t) => cached("rp" + clean(t), 30 * 60e3, () => bs(`/players/${tagEnc(t)}`));
-  const logOf = (t) => cached("rl" + clean(t), 30 * 60e3, () => bs(`/players/${tagEnc(t)}/battlelog`));
-  const pool = new Map(), scanned = new Set();
-  const inCountry = (p) => cc === "global" || nameIndex[p.tag]?.cc === cc.toUpperCase() || clubCountry[p.club?.tag] === cc.toUpperCase();
-  const load = async (tags) => {
-    tags = [...new Set(tags)].filter((t) => !pool.has(t));
-    for (let i = 0; i < tags.length; i += 10) {
-      const res = await Promise.allSettled(tags.slice(i, i + 10).map(prof));
-      res.forEach((r, j) => pool.set(tags[i + j], r.status === "fulfilled" && r.value.rankedElo ? r.value : null));
-    }
-  };
-  const top = await bs(`/rankings/${cc}/players?limit=200`).catch(() => ({ items: [] }));
-  await load([...(top.items || []).map((x) => x.tag), ...rankedSeeds]);
-  for (let round = 0; round < 4; round++) {
-    const best = [...pool.values()].filter(Boolean).sort((x, y) => y.rankedElo - x.rankedElo)
-      .filter((p) => !scanned.has(p.tag)).slice(0, 50);
-    if (!best.length) break;
-    const found = [];
-    for (let i = 0; i < best.length; i += 10) {
-      const res = await Promise.allSettled(best.slice(i, i + 10).map((p) => { scanned.add(p.tag); return logOf(p.tag); }));
-      for (const r of res) {
-        if (r.status !== "fulfilled") continue;
-        for (const e of r.value.items || []) {
-          const bt = e.battle || {};
-          if (bt.type !== "soloRanked" && bt.type !== "teamRanked") continue;
-          for (const x of bt.teams?.flat() || []) if ((x.brawler?.trophies ?? 0) >= RANKED_MIN_TIER) found.push(x.tag);
-        }
-      }
-    }
-    await load(found);
-  }
-  const all = [...pool.values()].filter(Boolean);
-  for (const p of all) if (p.rankedElo >= 10000) rankedSeeds.add(p.tag);
-  return all.filter(inCountry).sort((x, y) => y.rankedElo - x.rankedElo || (y.highestAllTimeRankedElo || 0) - (x.highestAllTimeRankedElo || 0))
-    .slice(0, 200).map((p, i) => ({ rank: i + 1, tag: p.tag, name: p.name, nameColor: p.nameColor, icon: p.icon, club: p.club,
-      trophies: p.trophies, rankedElo: p.rankedElo, highestAllTimeRankedElo: p.highestAllTimeRankedElo,
-      rankedRank: p.rankedRank, rankedRankName: p.rankedRankName }));
-}
-async function getRanked(cc) {
-  const b = (rankedBoards[cc] ||= { items: null, updated: 0, building: null });
-  const stale = Date.now() - b.updated > 30 * 60e3;
-  if (stale && !b.building) {
-    b.building = buildRanked(cc).then((items) => { b.items = items; b.updated = Date.now(); })
-      .catch((e) => console.log("Ranked : " + e.message)).finally(() => { b.building = null; });
-  }
-  if (!b.items) await b.building;
-  if (!b.items) throw new Error("Could not build the Ranked leaderboard, try again in a minute.");
-  return { updated: b.updated, scanned: b.items.length, items: b.items };
-}
-
 // --- Routes API ---
 const routes = [
   [/^\/api\/player\/([^/]+)$/, (m) => getPlayer(m[1])],
@@ -429,7 +371,6 @@ const routes = [
   }],
   [/^\/api\/player\/([^/]+)\/history$/, async (m) => historySummary(m[1])],
   [/^\/api\/club\/([^/]+)$/, (m) => cached("c" + m[1], 120e3, () => bs(`/clubs/${tagEnc(m[1])}`))],
-  [/^\/api\/rankings\/([a-zA-Z]+)\/ranked$/, (m) => getRanked(m[1].toLowerCase())],
   [/^\/api\/rankings\/([a-zA-Z]+)\/(players|clubs)$/, (m) =>
     cached(`r${m[1]}${m[2]}`, 600e3, () => bs(`/rankings/${m[1].toLowerCase()}/${m[2]}?limit=200`)
       .then((r) => { if (m[2] === "players") indexPlayers(r.items || []); return r; }))],
@@ -576,9 +517,6 @@ http.createServer(async (req, res) => {
     console.log(`Suivi automatique : ${TRACK_TAGS.map((t) => "#" + t).join(", ")} (toutes les heures)`);
     trackAll();
     setInterval(trackAll, 60 * 60e3);
-    // Classement Ranked mondial prêt à l'avance, refait toutes les 30 min
-    setTimeout(() => getRanked("global").catch(() => {}), 10e3);
-    setInterval(() => getRanked("global").catch(() => {}), 31 * 60e3);
     // L'explorateur démarre 30 s après le lancement, puis repasse toutes les 12 h
     // CRAWL=off désactive l'explorateur (utile sur un petit serveur gratuit)
     if (process.env.CRAWL !== "off") {
