@@ -116,44 +116,78 @@ function cmpH2H(LA, LB, tagA, tagB) {
   return games.sort((x, y) => (x.b.battleTime < y.b.battleTime ? 1 : -1));
 }
 
-// Course aux trophées : trophées gagnés/perdus cumulés sur les 25 derniers matchs (une flèche par joueur)
-function raceHtml(LA, LB, A, B) {
-  const series = (list) => {
-    const pts = [0];
-    for (const b of list.slice(0, 25).reverse()) pts.push(pts[pts.length - 1] + (b.battle?.trophyChange || 0));
-    return pts;
-  };
-  const sa = series(LA), sb = series(LB);
-  if (sa.length < 2 && sb.length < 2) return "";
-  const W = 900, H = 320, L = 56, R = 110, T = 24, Bm = 36;
+// Graphique « course » : une flèche par joueur sur les 25 derniers matchs, pour la stat choisie
+const RACE_METRICS = [
+  ["trophies", "Trophies"], ["wins", "Wins"], ["wr", "Win rate"], ["kills", "Kills"],
+  ["deaths", "Deaths"], ["kd", "K/D"], ["star", "Star Player"], ["damage", "Damage"],
+];
+const cmpRace = { metric: "trophies", data: null };
+function raceSeries(list, tag, metric) {
+  const t = "#" + cleanTag(tag);
+  const pts = [];
+  let tro = 0, w = 0, l = 0, k = 0, d = 0, star = 0, dmg = 0;
+  if (["trophies", "wins", "kills", "deaths", "star", "damage"].includes(metric)) pts.push(0);
+  for (const b of list.slice(0, 25).reverse()) {
+    const r = outcome(b, t), me = findMe(b, t), s = me?.stats;
+    tro += b.battle?.trophyChange || 0;
+    if (r === "victory") w++; else if (r === "defeat") l++;
+    if (s) { k += s.kills || 0; d += s.deaths || 0; dmg += s.damageDealt || 0; }
+    if (b.battle?.starPlayer?.tag === t) star++;
+    pts.push({ trophies: tro, wins: w, wr: w + l ? (w / (w + l)) * 100 : 0, kills: k, deaths: d, kd: d ? k / d : k, star, damage: dmg }[metric]);
+  }
+  return pts;
+}
+function raceSvg(sa, sb, metric) {
+  if (sa.length < 2 && sb.length < 2) return `<p class="muted" style="text-align:center">No recent games.</p>`;
+  const W = 900, H = 320, L = 64, R = 120, T = 24, Bm = 36;
   const n = Math.max(sa.length, sb.length) - 1 || 1;
-  let lo = Math.min(0, ...sa, ...sb), hi = Math.max(0, ...sa, ...sb);
-  if (hi - lo < 20) { hi += 10; lo -= 10; }
-  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  let lo = Math.min(0, ...sa, ...sb), hi = Math.max(...sa, ...sb, 0);
+  if (metric === "wr") { lo = 0; hi = 100; }
+  if (hi - lo < 4) hi = lo + 4;
+  const pad = metric === "wr" ? 0 : (hi - lo) * 0.08; hi += pad; if (lo < 0) lo -= pad;
   const x = (i) => L + (i / n) * (W - L - R);
   const y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - Bm);
   const path = (pts) => pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const step = Math.max(10, Math.ceil((hi - lo) / 5 / 10) * 10);
+  const show = (v) => metric === "wr" ? v.toFixed(0) + "%" : metric === "kd" ? v.toFixed(2)
+    : metric === "trophies" ? (v > 0 ? "+" : "") + fmt(Math.round(v)) : fmt(Math.round(v));
+  const raw = (hi - lo) / 5, mag = 10 ** Math.floor(Math.log10(raw || 1));
+  const step = metric === "kd" ? Math.max(0.25, Math.ceil(raw / 0.25) * 0.25) : Math.max(1, Math.ceil(raw / mag) * mag);
   const ticks = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
-  const sign = (v) => (v > 0 ? "+" : "") + fmt(v);
-  const end = (pts, cls) => pts.length > 1 ? `<text class="re ${cls}" x="${(x(pts.length - 1) + 14).toFixed(1)}" y="${(y(pts[pts.length - 1]) + 5).toFixed(1)}">${sign(pts[pts.length - 1])}</text>` : "";
-  return `<h3 class="cmp-sec" style="margin-top:22px">Trophy race · last 25 games</h3>
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(2));
+  const end = (pts, cls) => pts.length > 1 ? `<text class="re ${cls}" x="${(x(pts.length - 1) + 14).toFixed(1)}" y="${(y(pts[pts.length - 1]) + 5).toFixed(1)}">${show(pts[pts.length - 1])}</text>` : "";
+  return `<svg class="cmp-race" viewBox="0 0 ${W} ${H}" role="img" aria-label="Race chart">
+    <defs>
+      <marker id="arr-a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ddbff"/></marker>
+      <marker id="arr-b" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5c7a"/></marker>
+    </defs>
+    <rect class="rbox" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" rx="8"/>
+    ${ticks.map((v) => `<line class="${v === 0 && metric === "trophies" ? "rzero" : "rgrid"}" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="rtick" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${show(v)}</text>`).join("")}
+    <text class="rtick" x="${L}" y="${H - 10}">oldest</text><text class="rtick" x="${W - R}" y="${H - 10}" text-anchor="end">latest game</text>
+    ${sa.length > 1 ? `<path class="rl a" d="${path(sa)}" marker-end="url(#arr-a)"/>` : ""}
+    ${sb.length > 1 ? `<path class="rl b" d="${path(sb)}" marker-end="url(#arr-b)"/>` : ""}
+    ${end(sa, "a")}${end(sb, "b")}
+  </svg>`;
+}
+function raceHtml(LA, LB, A, B) {
+  cmpRace.data = { LA, LB, A, B };
+  return `<h3 class="cmp-sec" style="margin-top:22px">Race · last 25 games</h3>
     <div class="card cmp-race-card">
-      <svg class="cmp-race" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trophy race chart">
-        <defs>
-          <marker id="arr-a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ddbff"/></marker>
-          <marker id="arr-b" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5c7a"/></marker>
-        </defs>
-        <rect class="rbox" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" rx="8"/>
-        ${ticks.map((v) => `<line class="${v === 0 ? "rzero" : "rgrid"}" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="rtick" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${sign(v)}</text>`).join("")}
-        <text class="rtick" x="${L}" y="${H - 10}">oldest</text><text class="rtick" x="${W - R}" y="${H - 10}" text-anchor="end">latest game</text>
-        ${sa.length > 1 ? `<path class="rl a" d="${path(sa)}" marker-end="url(#arr-a)"/>` : ""}
-        ${sb.length > 1 ? `<path class="rl b" d="${path(sb)}" marker-end="url(#arr-b)"/>` : ""}
-        ${end(sa, "a")}${end(sb, "b")}
-      </svg>
+      <div class="tabs cmp-race-tabs" id="race-tabs">${RACE_METRICS.map(([k, l]) =>
+        `<button data-k="${k}" class="${cmpRace.metric === k ? "active" : ""}">${l}</button>`).join("")}</div>
+      <div id="race-chart"></div>
       <div class="cmp-legend"><span><i class="a"></i>${esc(A.name)}</span><span><i class="b"></i>${esc(B.name)}</span></div>
     </div>`;
+}
+function bindRace() {
+  const box = document.getElementById("race-chart");
+  if (!box || !cmpRace.data) return;
+  const { LA, LB, A, B } = cmpRace.data;
+  const draw = () => {
+    box.innerHTML = raceSvg(raceSeries(LA, A.tag, cmpRace.metric), raceSeries(LB, B.tag, cmpRace.metric), cmpRace.metric);
+    document.querySelectorAll("#race-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.k === cmpRace.metric));
+  };
+  document.querySelectorAll("#race-tabs button").forEach((b) => (b.onclick = () => { cmpRace.metric = b.dataset.k; draw(); }));
+  draw();
 }
 
 function h2hHtml(games, A, B) {
@@ -414,4 +448,5 @@ async function pageCompare(tagA, tagB) {
       <div><h3 class="cmp-sec" style="margin-top:4px">Head to head</h3>${h2h}</div>
     </div>
     ${raceHtml(LA, LB, A, B)}`;
+  bindRace();
 }
