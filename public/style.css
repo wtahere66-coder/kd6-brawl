@@ -1000,3 +1000,15 @@ body.read-only .legacy-edit { display: none; }
 .cmp-race .re { font-family: "Lilita One", sans-serif; font-size: 18px; }
 .cmp-race .re.a { fill: var(--cyan); }
 .cmp-race .re.b { fill: var(--loss); }
+
+/* ---------- Compare : historique ---------- */
+.cmp-hist { margin: 0 0 14px; }
+.cmp-hist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cmp-hist-head .btn { padding: 4px 12px; font-size: .8rem; }
+.cmp-hist-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.cmp-hist-item { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 6px 8px 6px 10px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border); color: inherit; text-decoration: none; font-weight: 600; font-size: .88rem; white-space: nowrap; }
+.cmp-hist-item:hover { border-color: var(--border-hi); }
+.cmp-hist-item img { width: 24px; height: 24px; border-radius: 6px; }
+.cmp-hist-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: 2px 4px; border-radius: 6px; }
+.cmp-hist-x:hover { color: var(--loss); background: rgba(255, 92, 122, .12); }

@@ -205,6 +205,35 @@ function h2hHtml(games, A, B) {
     <div class="h2h-list">${list}</div></div>`;
 }
 
+// Historique des comparaisons (gardé dans ce navigateur)
+const CMP_HIST_KEY = "kd6-compare-history";
+const getCmpHist = () => { try { return JSON.parse(localStorage.getItem(CMP_HIST_KEY) || "[]"); } catch { return []; } };
+const setCmpHist = (l) => { try { localStorage.setItem(CMP_HIST_KEY, JSON.stringify(l)); } catch {} };
+function addCmpHist(A, B) {
+  const a = cleanTag(A.tag), b = cleanTag(B.tag);
+  const list = getCmpHist().filter((h) => !((h.a === a && h.b === b) || (h.a === b && h.b === a)));
+  list.unshift({ a, b, an: A.name, bn: B.name, ai: A.icon?.id, bi: B.icon?.id, t: Date.now() });
+  setCmpHist(list.slice(0, 15));
+}
+function renderCmpHist() {
+  const box = document.getElementById("cmp-hist");
+  if (!box) return;
+  const list = getCmpHist();
+  if (!list.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="cmp-hist-head"><h3 class="cmp-sec" style="margin:0">Recent comparisons</h3>
+      <button class="btn btn-ghost btn-sm" id="cmp-hist-clear">Clear</button></div>
+    <div class="cmp-hist-list">${list.map((h, i) => `<a class="cmp-hist-item" href="#/compare/${h.a}/${h.b}">
+      ${img(iconImg(h.ai), "")}<span class="cmp-a">${esc(h.an)}</span><span class="muted small">vs</span>
+      <span class="cmp-b">${esc(h.bn)}</span>${img(iconImg(h.bi), "")}
+      <span class="muted small">· ${Date.now() - h.t < 60e3 ? "just now" : ago(h.t)}</span>
+      <button class="cmp-hist-x" data-i="${i}" title="Remove">✕</button></a>`).join("")}</div>`;
+  box.querySelectorAll(".cmp-hist-x").forEach((x) => (x.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const l = getCmpHist(); l.splice(+x.dataset.i, 1); setCmpHist(l); renderCmpHist();
+  }));
+  document.getElementById("cmp-hist-clear").onclick = () => { setCmpHist([]); renderCmpHist(); };
+}
+
 async function pageCompare(tagA, tagB) {
   tagA = tagA ? cleanTag(tagA) : getMyTag();
   tagB = tagB ? cleanTag(tagB) : "";
@@ -219,7 +248,9 @@ async function pageCompare(tagA, tagB) {
       <button type="button" class="btn btn-ghost" id="cmp-swap" title="Swap players">⇄</button>
     </form>
     <div id="cmp-msg"></div>
+    <div id="cmp-hist" class="cmp-hist"></div>
     <div id="cmp-body"></div>`;
+  renderCmpHist();
   const form = document.getElementById("cmp-form");
   const msg = document.getElementById("cmp-msg");
   form.onsubmit = async (e) => {
@@ -249,6 +280,8 @@ async function pageCompare(tagA, tagB) {
   let A, B, LA, LB;
   try { [A, B, LA, LB] = await Promise.all([loadPlayer(tagA), loadPlayer(tagB), loadB(tagA), loadB(tagB)]); }
   catch (e) { body.innerHTML = errorBox(e.message); return; }
+  addCmpHist(A, B);
+  renderCmpHist();
   const sa = { ...cmpStats(A), ...cmpForm(LA, A.tag) }, sb = { ...cmpStats(B), ...cmpForm(LB, B.tag) };
 
   // Une ligne : valeur A | barre partagée | valeur B ; le meilleur est mis en avant (low = plus petit c'est mieux)
