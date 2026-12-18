@@ -210,10 +210,12 @@ function h2hHtml(games, A, B) {
       <div><div class="h2h-bn">${esc(cap(p.brawler.name))}</div>
       ${s ? `<div class="small muted">⚔ ${s.kills ?? 0} · 💀 ${s.deaths ?? 0}</div>` : `<div class="small muted">${IC.trophy}${fmt(p.brawler.trophies)}</div>`}</div></div>`;
   };
+  const emote = (p) => `<img class="h2h-emote" src="${emojiImg(p.brawler.id)}" alt="" onerror="this.remove()">`;
   const tagOf = (g) => {
-    if (g.together) return `<span class="h2h-res tog">Together · ${g.res === "victory" ? "Win" : g.res === "defeat" ? "Loss" : "Draw"}</span>`;
+    if (g.together) return `<span class="h2h-res tog">${g.res === "victory" ? emote(g.pa) + emote(g.pb) : ""}Together · ${g.res === "victory" ? "Win" : g.res === "defeat" ? "Loss" : "Draw"}</span>`;
     if (g.win === "draw") return `<span class="h2h-res draw">Draw</span>`;
-    return `<span class="h2h-res ${g.win}">${esc(g.win === "a" ? A.name : B.name)} wins</span>`;
+    const w = g.win === "a" ? g.pa : g.pb;
+    return `<span class="h2h-res ${g.win}">${emote(w)}${esc(g.win === "a" ? A.name : B.name)} wins with ${esc(cap(w.brawler.name))}</span>`;
   };
   const list = games.slice(0, 30).map((g) => {
     const mode = g.b.battle?.mode || g.b.event?.mode;

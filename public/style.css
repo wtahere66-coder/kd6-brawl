@@ -953,7 +953,7 @@ body.read-only .legacy-edit { display: none; }
 .h2h-bn { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h2h-mid { text-align: center; }
 .h2h-mode { font-weight: 700; font-size: .88rem; }
-.h2h-res { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; font-size: .78rem; font-weight: 700; background: rgba(255, 255, 255, .08); }
+.h2h-res { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 3px 12px 3px 6px; border-radius: 99px; font-size: .78rem; font-weight: 700; background: rgba(255, 255, 255, .08); }
 .h2h-res.a { color: var(--cyan); }
 .h2h-res.b { color: var(--loss); }
 .h2h-res.tog { color: var(--accent); }
@@ -1013,3 +1013,5 @@ body.read-only .legacy-edit { display: none; }
 .cmp-hist-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: 2px 4px; border-radius: 6px; }
 .cmp-hist-x:hover { color: var(--loss); background: rgba(255, 92, 122, .12); }
 .cmp-race-tabs { flex-wrap: wrap; justify-content: center; margin: 0 auto 10px; width: fit-content; max-width: 100%; }
+
+.h2h-emote { width: 30px; height: 30px; object-fit: contain; margin: -4px 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
