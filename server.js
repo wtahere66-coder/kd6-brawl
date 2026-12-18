@@ -305,7 +305,7 @@ const getPlayer = (tag) => cached("p" + clean(tag), 60e3, () => bs(`/players/${t
 const getBattlelog = (tag) => cached("b" + clean(tag), 60e3, () => bs(`/players/${tagEnc(tag)}/battlelog`).then((l) => recordBattles(tag, l)));
 
 // Suivi automatique des comptes listés (toutes les heures)
-const TRACK_TAGS = (process.env.TRACK_TAGS || "2Y2L0UC0LL").split(",").map(clean).filter(Boolean);
+const TRACK_TAGS = (process.env.TRACK_TAGS || "2Y2L0UC0LL,LU9U9RP88,2RUYQPGQLL").split(",").map(clean).filter(Boolean);
 async function trackAll() {
   for (const t of TRACK_TAGS) {
     try { await Promise.all([getPlayer(t), getBattlelog(t)]); }
