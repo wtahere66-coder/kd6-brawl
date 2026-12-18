@@ -78,7 +78,17 @@ async function api(path) {
   const res = await fetch(path);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(res.status === 404 ? "Not found. Check the tag." : data.error || `Error ${res.status}`);
+  if (/\/(battles|battlelog)$/.test(path)) fixDuels(data.items);
   return data;
+}
+
+// En Duels, chaque joueur a une liste « brawlers » au lieu d'un seul « brawler » : on prend le premier
+function fixDuels(items) {
+  for (const b of items || []) {
+    for (const x of [...(b.battle?.teams?.flat() || []), ...(b.battle?.players || [])]) {
+      if (!x.brawler && x.brawlers?.length) x.brawler = x.brawlers[0];
+    }
+  }
 }
 
 function getRecent() { try { return JSON.parse(localStorage.getItem("recent") || "[]"); } catch { return []; } }
