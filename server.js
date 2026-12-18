@@ -306,7 +306,15 @@ const getBattlelog = (tag) => cached("b" + clean(tag), 60e3, () => bs(`/players/
 
 // Suivi automatique des comptes listés (toutes les heures)
 const TRACK_TAGS = (process.env.TRACK_TAGS || "2Y2L0UC0LL,LU9U9RP88,2RUYQPGQLL").split(",").map(clean).filter(Boolean);
+// Clubs suivis : tous leurs membres sont ajoutés au suivi automatique (nouveaux membres compris)
+const TRACK_CLUBS = (process.env.TRACK_CLUBS || "2GYR82V90").split(",").map(clean).filter(Boolean);
 async function trackAll() {
+  for (const c of TRACK_CLUBS) {
+    try {
+      const club = await bs(`/clubs/${tagEnc(c)}`);
+      for (const m of club.members || []) { const t = clean(m.tag); if (!TRACK_TAGS.includes(t)) TRACK_TAGS.push(t); }
+    } catch (e) { console.log(`Suivi club ${c} : ${e.message}`); }
+  }
   for (const t of TRACK_TAGS) {
     try { await Promise.all([getPlayer(t), getBattlelog(t)]); }
     catch (e) { console.log(`Suivi ${t} : ${e.message}`); }
