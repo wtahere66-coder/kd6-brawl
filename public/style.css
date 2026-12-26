@@ -1015,3 +1015,21 @@ body.read-only .legacy-edit { display: none; }
 .cmp-race-tabs { flex-wrap: wrap; justify-content: center; margin: 0 auto 10px; width: fit-content; max-width: 100%; }
 
 .h2h-emote { width: 30px; height: 30px; object-fit: contain; margin: -4px 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+
+/* Ranked Maps */
+.rm-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.rm-nav button { background: var(--card-solid); color: var(--accent); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font: 600 .9rem Inter, sans-serif; cursor: pointer; }
+.rm-nav button:hover { border-color: var(--border-hi); }
+#app section[id^="rm-"] { scroll-margin-top: 90px; }
+.rm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 14px; }
+.rm-card { display: flex; gap: 14px; padding: 14px; margin: 0; }
+.rm-map { width: 150px; height: auto; align-self: flex-start; border-radius: 8px; flex: none; }
+.rm-info { flex: 1; min-width: 0; } .rm-info h3 { margin: 0; }
+.rm-top { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.rm-top img { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; }
+.rm-top span, .rm-top strong { display: block; } .rm-top strong { color: var(--accent); font-size: 1.2rem; line-height: 1.2; }
+.rm-info ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.rm-info li { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: .92rem; }
+.rm-info li img { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; }
+.rm-info li em { margin-left: auto; font-style: normal; font-weight: 600; } .rm-info .ok em { color: var(--win); } .rm-info .ko em { color: var(--loss); }
+@media (max-width: 420px) { .rm-map { width: 110px; } }

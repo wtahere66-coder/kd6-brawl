@@ -1,0 +1,45 @@
+// Onglet « Ranked Maps » : pour chaque map Ranked, qui prendre pour carry.
+// Les chiffres viennent de ranked-maps.json (relevé de vraies parties Ranked, à refaire quand les maps changent).
+const RM_MODES = ["bounty", "brawlBall", "gemGrab", "heist", "hotZone", "knockout"];
+let rmData = null;
+
+async function pageRankedMaps() {
+  app.innerHTML = loading();
+  const here = () => location.hash.startsWith("#/ranked-maps");
+  try {
+    if (!rmData) {
+      const r = await fetch("ranked-maps.json");
+      if (!r.ok) throw new Error("Ranked maps unavailable.");
+      rmData = await r.json();
+    }
+  } catch (e) { if (here()) app.innerHTML = errorBox(e.message); return; }
+  // Si le visiteur a choisi son compte, on ne propose que ses brawlers au niveau 11
+  let me = null;
+  const tag = getMyTag();
+  if (tag) { try { me = await api(`/api/player/${tag}`); } catch {} }
+  if (!here()) return;
+  const p11 = me && new Set(me.brawlers.filter((b) => b.power >= 11).map((b) => b.id));
+
+  const li = (b, cls) => `<li class="${cls}">${img(brawlerImg(b.id), b.name)}<span>${esc(cap(b.name))}</span><em>${(b.wr * 100).toFixed(0)}%</em></li>`;
+  const card = (m) => {
+    const list = m.b.filter((b) => !p11 || p11.has(b.id));
+    const good = list.filter((b) => b.adj >= 0.5), top = good[0], alt = good.slice(1, 3);
+    const bad = list.filter((b) => b.adj < 0.45).sort((a, b) => a.adj - b.adj).slice(0, 2);
+    return `<article class="card rm-card">
+      <img class="rm-map" src="${CDN}/maps/regular/${m.id}.png" alt="${esc(m.name)} map" loading="lazy">
+      <div class="rm-info"><h3>${esc(m.name)}</h3>
+        ${top ? `<div class="rm-top">${img(brawlerImg(top.id), top.name)}<div><span class="small muted">Pick</span><strong>${esc(cap(top.name))}</strong>
+          <span class="small muted">${(top.wr * 100).toFixed(0)}% wins · ${fmt(top.n)} games</span></div></div>` : `<p class="muted small">None of your Power 11 brawlers stands out here.</p>`}
+        ${alt.length ? `<div class="small muted">If taken</div><ul>${alt.map((b) => li(b, "ok")).join("")}</ul>` : ""}
+        ${bad.length ? `<div class="small muted">Avoid</div><ul>${bad.map((b) => li(b, "ko")).join("")}</ul>` : ""}
+      </div></article>`;
+  };
+  const day = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  app.innerHTML = `<h1>Ranked Maps</h1>
+    <p class="muted">Who to pick to carry on each Ranked map, from ${fmt(rmData.games)} high-rank games played ${day(rmData.from)} to ${day(rmData.to)}.
+      ${me ? `Only brawlers <strong>${esc(me.name)}</strong> has at Power 11.` : "Bookmark your profile to only see brawlers you have at Power 11."}</p>
+    <div class="rm-nav">${RM_MODES.map((k) => `<button type="button" data-rm="${k}">${esc(modeName(k))}</button>`).join("")}</div>
+    ${RM_MODES.map((k) => `<section id="rm-${k}"><h2>${esc(modeName(k))}</h2><div class="rm-grid">${rmData.maps.filter((m) => m.mode === k).map(card).join("")}</div></section>`).join("")}
+    <p class="small muted">Picks favor win rate first, then kills and Star Player awards, so a backup can show a higher win rate. Always adapt to the enemy draft.</p>`;
+  app.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => document.getElementById("rm-" + b.dataset.rm).scrollIntoView({ behavior: "smooth" })));
+}
