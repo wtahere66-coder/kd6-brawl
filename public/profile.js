@@ -26,7 +26,7 @@ const rankBadge = (rank, cls = "") => {
 const brawlerBadge = (b, cls = "") => (b.prestigeLevel ? prestigeNum(b.prestigeLevel, cls) : rankBadge(b.rank, cls));
 // Grandes images 3D : celles que tu as ajoutées dans img/models/ (Brawlify ne les a pas encore), sinon Brawlify
 // Nori, Cosmo, Vince (envoyées par toi) + Thunder Frogs (Fan Kit officiel)
-const LOCAL_MODELS = { 16000007: "png", 16000107: "webp", 16000108: "png", 16000109: "webp", 16000110: "webp", 16000111: "png" }; // + Wendy (Fan Kit)
+const LOCAL_MODELS = { 16000007: "png", 16000107: "webp", 16000108: "png", 16000109: "webp", 16000110: "webp", 16000111: "png", 16000112: "webp", 16000113: "webp" }; // + Wendy (Fan Kit)
 const modelImg = (id) => (LOCAL_MODELS[id] ? `img/models/${id}.${LOCAL_MODELS[id]}` : `${CDN}/brawlers/model/${id}.png`);
 // Emote (pin) d'un brawler, utilisée pour la plus longue série
 const emojiImg = (id) => `${CDN}/brawlers/emoji/${id}.png`;
