@@ -1033,3 +1033,6 @@ body.read-only .legacy-edit { display: none; }
 .rm-info li img { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; }
 .rm-info li em { margin-left: auto; font-style: normal; font-weight: 600; } .rm-info .ok em { color: var(--win); } .rm-info .ko em { color: var(--loss); }
 @media (max-width: 420px) { .rm-map { width: 110px; } }
+.rm-bans { display: flex; gap: 10px; margin: 4px 0 10px; }
+.rm-bans div { width: 62px; text-align: center; font-size: .76rem; line-height: 1.2; }
+.rm-bans img { display: block; width: 44px; height: 44px; margin: 0 auto 3px; border-radius: 8px; object-fit: cover; border: 2px solid var(--loss); }
